@@ -149,7 +149,7 @@ Every tab is data in `src/config/section-schemas.ts`. `FormRenderer` looks up `F
 ## Theming and the mobile preview
 
 - **CSS variables.** `ThemeScope` writes `--store-primary`, `--store-on-primary`, `--store-primary-ink`, `--store-secondary`, `--store-font` and more on one element. Tailwind tokens (`bg-store-primary`, `text-store-on-primary`, …) read them, so a colour change is one style update and no section knows which colour was picked.
-- **Contrast.** `readableTextOn()` picks white or near-black text by WCAG contrast. `inkOn()` darkens a pale brand colour just enough (4.5:1) for links and outlined buttons on white.
+- **Contrast.** `readableTextOn()` picks white or near-black text with APCA, the perceptual contrast model planned for WCAG 3. The WCAG 2 ratio would put black text on the default teal (5.0:1 vs 3.7:1), although white reads far better (APCA Lc 70 vs 39). `inkOn()` darkens a pale brand colour just enough (WCAG 4.5:1) for links and outlined buttons on white.
 - **Fonts.** Five Google fonts load once through `next/font`, each as a CSS variable. Switching font only changes `--store-font`: no network request and no layout jump.
 - **Container queries, not an iframe.** In a desktop browser, media queries see the whole window, so a 390 px "phone" would still get the desktop layout. The storefront uses container queries (`@2xl:grid-cols-3`, `@3xl:block`), so Mobile mode is a real responsive render that shares React state with the editor. An iframe would also give true media queries, but needs a portal or `postMessage` bridge and duplicated styles.
 
