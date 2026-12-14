@@ -2,14 +2,9 @@ import { ThemeSettingsSchema } from "@/lib/schemas";
 import type { ThemeSettings } from "@/types/theme";
 
 export const THEME_FILE_FORMAT = "qubegrid-theme";
-export const THEME_FILE_VERSION = 1;
 
 export function serializeTheme(theme: ThemeSettings): string {
-  return JSON.stringify(
-    { format: THEME_FILE_FORMAT, version: THEME_FILE_VERSION, theme },
-    null,
-    2,
-  );
+  return JSON.stringify({ format: THEME_FILE_FORMAT, theme }, null, 2);
 }
 
 export type ParseThemeResult =

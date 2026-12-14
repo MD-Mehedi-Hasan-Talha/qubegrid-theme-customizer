@@ -112,24 +112,28 @@ describe("themeReducer", () => {
     });
   });
 
-  it("reorders body sections", () => {
+  it("delegates page actions to the page reducer", () => {
     const next = themeReducer(theme, {
-      type: "sections/reorder",
+      type: "section/move",
+      pageId: "home",
       from: 0,
       to: 1,
     });
-    expect(next.sectionOrder).toEqual(["featuredProducts", "hero"]);
+    expect(next.pages.home.sections.map((s) => s.id)).toEqual([
+      "featuredProducts",
+      "hero",
+    ]);
   });
 
   it("replaces the whole theme", () => {
     const replacement = {
       ...theme,
-      sectionOrder: ["featuredProducts", "hero"] as const,
+      general: { ...theme.general, storeName: "Volt & Co." },
     };
     const next = themeReducer(theme, {
       type: "theme/replace",
-      theme: { ...replacement, sectionOrder: [...replacement.sectionOrder] },
+      theme: replacement,
     });
-    expect(next.sectionOrder).toEqual(["featuredProducts", "hero"]);
+    expect(next).toBe(replacement);
   });
 });

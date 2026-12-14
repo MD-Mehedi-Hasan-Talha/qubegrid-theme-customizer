@@ -1,4 +1,5 @@
 import type { ThemeSettings } from "@/types/theme";
+import { DEFAULT_COLLECTION_TEMPLATE, DEFAULT_PAGES } from "./default-pages";
 
 export const DEFAULT_THEME: ThemeSettings = {
   general: {
@@ -61,5 +62,6 @@ export const DEFAULT_THEME: ThemeSettings = {
     ],
     copyright: "© {year} {store}. All rights reserved.",
   },
-  sectionOrder: ["hero", "featuredProducts"],
+  pages: DEFAULT_PAGES,
+  collectionTemplate: DEFAULT_COLLECTION_TEMPLATE,
 };

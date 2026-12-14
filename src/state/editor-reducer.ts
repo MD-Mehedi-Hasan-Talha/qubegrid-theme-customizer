@@ -1,5 +1,10 @@
+import {
+  matchStoreRoute,
+  normalizeStorePath,
+  pagePath,
+} from "@/lib/store-routes";
 import { deepEqual } from "@/lib/utils";
-import type { SectionId, ThemeSettings } from "@/types/theme";
+import type { PageId, SectionId, ThemeSettings } from "@/types/theme";
 import {
   createHistory,
   withHistory,
@@ -10,6 +15,24 @@ import { themeReducer, type ThemeAction } from "./theme-reducer";
 
 export type Device = "desktop" | "mobile";
 
+/** The five brief tabs plus the Pages tab. */
+export type TabId = SectionId | "pages";
+
+/** What the Pages tab is drilled into. Missing ids mean "the level above". */
+export interface Selection {
+  pageId: PageId;
+  sectionId?: string;
+  blockId?: string;
+}
+
+export interface EditorUi {
+  activeTab: TabId;
+  device: Device;
+  /** Store path shown in the preview, e.g. "/collections/audio". May be unknown (404). */
+  previewPath: string;
+  selection: Selection;
+}
+
 export interface EditorState {
   /** `history.present` is the live draft shown in the preview. */
   history: History<ThemeSettings>;
@@ -19,7 +42,7 @@ export interface EditorState {
   /** False until the persisted theme has been read from storage after mount. */
   hydrated: boolean;
   /** UI state lives outside history: undo reverts content, not the active tab. */
-  ui: { activeTab: SectionId; device: Device };
+  ui: EditorUi;
 }
 
 export type ThemeHistoryAction = HistoryAction<ThemeAction, ThemeSettings>;
@@ -34,8 +57,12 @@ export type EditorAction =
       saved: ThemeSettings;
       savedAt: number | null;
     }
-  | { type: "ui/set-tab"; tab: SectionId }
-  | { type: "ui/set-device"; device: Device };
+  | { type: "ui/set-tab"; tab: TabId }
+  | { type: "ui/set-device"; device: Device }
+  /** Open a store path in the preview (nav links, page switcher). */
+  | { type: "ui/navigate"; path: string }
+  /** Drill into a page, section or block; also shows that page in the preview. */
+  | { type: "ui/select"; selection: Selection };
 
 const themeHistoryReducer = withHistory(themeReducer);
 
@@ -45,7 +72,12 @@ export function createEditorState(theme: ThemeSettings): EditorState {
     saved: theme,
     savedAt: null,
     hydrated: false,
-    ui: { activeTab: "general", device: "desktop" },
+    ui: {
+      activeTab: "general",
+      device: "desktop",
+      previewPath: "/",
+      selection: { pageId: "home" },
+    },
   };
 }
 
@@ -84,6 +116,32 @@ export function editorReducer(
       if (state.ui.device === action.device) return state;
       return { ...state, ui: { ...state.ui, device: action.device } };
 
+    case "ui/navigate": {
+      const previewPath = normalizeStorePath(action.path);
+      const route = matchStoreRoute(previewPath);
+      const samePage = !route || route.pageId === state.ui.selection.pageId;
+      if (previewPath === state.ui.previewPath) return state;
+      return {
+        ...state,
+        ui: {
+          ...state.ui,
+          previewPath,
+          // A 404 keeps the panel on the last real page.
+          selection: samePage ? state.ui.selection : { pageId: route.pageId },
+        },
+      };
+    }
+
+    case "ui/select": {
+      const { selection } = action;
+      const route = matchStoreRoute(state.ui.previewPath);
+      const previewPath =
+        route?.pageId === selection.pageId
+          ? state.ui.previewPath
+          : pagePath(selection.pageId);
+      return { ...state, ui: { ...state.ui, previewPath, selection } };
+    }
+
     default: {
       const history = themeHistoryReducer(state.history, action);
       return history === state.history ? state : { ...state, history };
@@ -99,3 +157,20 @@ export const selectCanRedo = (state: EditorState) =>
 export const selectIsDirty = (state: EditorState) =>
   state.history.present !== state.saved &&
   !deepEqual(state.history.present, state.saved);
+
+/**
+ * The selection with dangling ids removed: if undo deleted the selected section or
+ * block, the selection falls back to its parent instead of pointing at nothing.
+ */
+export function selectSelection(state: EditorState): Selection {
+  const { selection } = state.ui;
+  const page = state.history.present.pages[selection.pageId];
+  const section = page.sections.find((s) => s.id === selection.sectionId);
+  if (!section) return { pageId: selection.pageId };
+  const hasBlock =
+    section.type === "custom" &&
+    section.blocks.some((block) => block.id === selection.blockId);
+  return hasBlock
+    ? selection
+    : { pageId: selection.pageId, sectionId: section.id };
+}

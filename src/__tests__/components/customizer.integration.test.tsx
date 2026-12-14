@@ -2,8 +2,7 @@ import { render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it } from "vitest";
 import { SectionTabs } from "@/components/customizer/section-tabs";
-import { Storefront } from "@/components/preview/storefront";
-import { ThemeScope } from "@/components/preview/theme-scope";
+import { LivePreview } from "@/components/customizer/live-preview";
 import { useHistoryShortcuts } from "@/hooks/use-history-shortcuts";
 import { EditorProvider } from "@/state/theme-context";
 
@@ -18,9 +17,7 @@ function renderEditor() {
       <Shortcuts />
       <SectionTabs />
       <div data-testid="preview">
-        <ThemeScope>
-          <Storefront />
-        </ThemeScope>
+        <LivePreview hydrated />
       </div>
     </EditorProvider>,
   );

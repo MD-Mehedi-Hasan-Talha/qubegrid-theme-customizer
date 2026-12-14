@@ -1,4 +1,5 @@
 import { moveItem } from "@/lib/utils";
+import { pageReducer, type PageAction } from "./page-reducer";
 import type {
   FieldUpdate,
   NavItem,
@@ -67,8 +68,8 @@ export type ThemeAction =
   | ListUpdateItemAction
   | ListRemoveAction
   | ListMoveAction
-  | { type: "sections/reorder"; from: number; to: number }
-  | { type: "theme/replace"; theme: ThemeSettings };
+  | { type: "theme/replace"; theme: ThemeSettings }
+  | PageAction;
 
 /**
  * Applies `update` to one array in the theme, keeping every other section's identity.
@@ -134,14 +135,11 @@ export function themeReducer(
       );
     }
 
-    case "sections/reorder":
-      if (action.from === action.to) return theme;
-      return {
-        ...theme,
-        sectionOrder: moveItem(theme.sectionOrder, action.from, action.to),
-      };
-
     case "theme/replace":
       return action.theme;
+
+    default:
+      // Pages, sections and blocks are handled by their own slice reducer.
+      return pageReducer(theme, action);
   }
 }

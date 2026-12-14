@@ -1,9 +1,8 @@
 import { StoredThemeSchema, type StoredTheme } from "@/lib/schemas";
 import type { ThemeSettings } from "@/types/theme";
 
-export const STORAGE_VERSION = 1;
-export const DRAFT_KEY = "qubegrid:theme:draft:v1";
-export const SAVED_KEY = "qubegrid:theme:saved:v1";
+export const DRAFT_KEY = "qubegrid:theme:draft";
+export const SAVED_KEY = "qubegrid:theme:saved";
 
 export interface LoadedThemes {
   draft: ThemeSettings;
@@ -18,13 +17,15 @@ type ReadResult =
   | { status: "invalid" }
   | { status: "ok"; value: StoredTheme };
 
-function read(storage: Storage, key: string): ReadResult {
-  let raw: string | null;
+function readRaw(storage: Storage, key: string): string | null {
   try {
-    raw = storage.getItem(key);
+    return storage.getItem(key);
   } catch {
-    return { status: "missing" };
+    return null;
   }
+}
+
+function parse(raw: string | null): ReadResult {
   if (raw === null) return { status: "missing" };
   try {
     const parsed = StoredThemeSchema.safeParse(JSON.parse(raw));
@@ -34,6 +35,33 @@ function read(storage: Storage, key: string): ReadResult {
   } catch {
     return { status: "invalid" };
   }
+}
+
+function read(storage: Storage, key: string): ReadResult {
+  return parse(readRaw(storage, key));
+}
+
+let savedCache: { raw: string | null; theme: ThemeSettings | null } = {
+  raw: null,
+  theme: null,
+};
+
+/**
+ * The last saved theme, or null when nothing valid is saved. Memoised on the raw
+ * string so repeated calls return the same object, as useSyncExternalStore requires.
+ */
+export function readSavedTheme(
+  storage: Storage = window.localStorage,
+): ThemeSettings | null {
+  const raw = readRaw(storage, SAVED_KEY);
+  if (raw !== savedCache.raw || savedCache.theme === null) {
+    const result = parse(raw);
+    savedCache = {
+      raw,
+      theme: result.status === "ok" ? result.value.theme : null,
+    };
+  }
+  return savedCache.theme;
 }
 
 /**
@@ -65,7 +93,7 @@ function write(
   theme: ThemeSettings,
   savedAt: number | null,
 ): WriteResult {
-  const payload: StoredTheme = { version: STORAGE_VERSION, savedAt, theme };
+  const payload: StoredTheme = { savedAt, theme };
   try {
     storage.setItem(key, JSON.stringify(payload));
     return { ok: true };

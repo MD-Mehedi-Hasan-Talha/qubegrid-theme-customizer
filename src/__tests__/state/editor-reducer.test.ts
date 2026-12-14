@@ -74,7 +74,7 @@ describe("editorReducer", () => {
 
     state = editorReducer(state, editHeading("Summer Sale"));
     state = editorReducer(state, { type: "history/undo" });
-    expect(state.ui).toEqual({ activeTab: "hero", device: "mobile" });
+    expect(state.ui).toMatchObject({ activeTab: "hero", device: "mobile" });
   });
 
   it("hydrate replaces draft and saved and clears history", () => {

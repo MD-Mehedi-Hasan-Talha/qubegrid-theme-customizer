@@ -5,8 +5,12 @@ import {
   selectCanRedo,
   selectCanUndo,
   selectIsDirty,
+  selectSelection,
   type Device,
+  type Selection,
+  type TabId,
 } from "@/state/editor-reducer";
+import type { BlockPatch, SectionPatch } from "@/state/page-reducer";
 import { useEditorDispatch, useEditorState } from "@/state/theme-context";
 import type {
   ItemListMap,
@@ -15,7 +19,16 @@ import type {
   ListUpdateItemAction,
   MovableList,
 } from "@/state/theme-reducer";
-import type { FieldUpdate, SectionId, ThemeSettings } from "@/types/theme";
+import type {
+  AddableSectionType,
+  BlockType,
+  CollectionConfig,
+  CollectionTemplateSettings,
+  FieldUpdate,
+  PageId,
+  SectionId,
+  ThemeSettings,
+} from "@/types/theme";
 
 /** One section of the live draft, typed by its id: `useThemeSection('hero')` → HeroSettings. */
 export function useThemeSection<S extends SectionId>(
@@ -30,6 +43,11 @@ export function useDraftTheme(): ThemeSettings {
 
 export function useEditorUi() {
   return useEditorState().ui;
+}
+
+/** The Pages tab selection, with deleted sections or blocks resolved to their parent. */
+export function useSelection(): Selection {
+  return selectSelection(useEditorState());
 }
 
 export function useEditorStatus() {
@@ -135,9 +153,122 @@ export function useThemeActions() {
         dispatch({ type: "list/move", ...list, from, to });
       },
 
-      reorderSections(from: number, to: number) {
-        dispatch({ type: "sections/reorder", from, to });
+      // ---- pages, sections and blocks ------------------------------------
+
+      /** Adds a section and returns its id so the caller can select it. */
+      addSection(
+        pageId: PageId,
+        sectionType: AddableSectionType,
+        index?: number,
+      ) {
+        const id = crypto.randomUUID();
+        dispatch({ type: "section/add", pageId, sectionType, id, index });
+        return id;
       },
+
+      updateSection(pageId: PageId, sectionId: string, patch: SectionPatch) {
+        dispatch({
+          type: "section/update",
+          pageId,
+          sectionId,
+          patch,
+          meta: {
+            coalesceKey: `section.${sectionId}.${Object.keys(patch).join(",")}`,
+            at: Date.now(),
+          },
+        });
+      },
+
+      removeSection(pageId: PageId, sectionId: string) {
+        dispatch({ type: "section/remove", pageId, sectionId });
+      },
+
+      toggleSection(pageId: PageId, sectionId: string) {
+        dispatch({ type: "section/toggle", pageId, sectionId });
+      },
+
+      duplicateSection(pageId: PageId, sectionId: string) {
+        const id = crypto.randomUUID();
+        dispatch({ type: "section/duplicate", pageId, sectionId, id });
+        return id;
+      },
+
+      moveSection(pageId: PageId, from: number, to: number) {
+        dispatch({ type: "section/move", pageId, from, to });
+      },
+
+      addBlock(pageId: PageId, sectionId: string, blockType: BlockType) {
+        const id = crypto.randomUUID();
+        dispatch({ type: "block/add", pageId, sectionId, blockType, id });
+        return id;
+      },
+
+      updateBlock(
+        pageId: PageId,
+        sectionId: string,
+        blockId: string,
+        patch: BlockPatch,
+      ) {
+        dispatch({
+          type: "block/update",
+          pageId,
+          sectionId,
+          blockId,
+          patch,
+          meta: {
+            coalesceKey: `block.${blockId}.${Object.keys(patch).join(",")}`,
+            at: Date.now(),
+          },
+        });
+      },
+
+      removeBlock(pageId: PageId, sectionId: string, blockId: string) {
+        dispatch({ type: "block/remove", pageId, sectionId, blockId });
+      },
+
+      duplicateBlock(pageId: PageId, sectionId: string, blockId: string) {
+        const id = crypto.randomUUID();
+        dispatch({ type: "block/duplicate", pageId, sectionId, blockId, id });
+        return id;
+      },
+
+      moveBlock(pageId: PageId, sectionId: string, from: number, to: number) {
+        dispatch({ type: "block/move", pageId, sectionId, from, to });
+      },
+
+      updatePage(pageId: PageId, patch: { title?: string }) {
+        dispatch({
+          type: "page/update",
+          pageId,
+          patch,
+          meta: { coalesceKey: `page.${pageId}.title`, at: Date.now() },
+        });
+      },
+
+      updateCollection(
+        pageId: PageId,
+        patch: Partial<
+          Pick<CollectionConfig, "title" | "description" | "bannerImageUrl">
+        >,
+      ) {
+        dispatch({
+          type: "collection/update",
+          pageId,
+          patch,
+          meta: {
+            coalesceKey: `collection.${pageId}.${Object.keys(patch).join(",")}`,
+            at: Date.now(),
+          },
+        });
+      },
+
+      updateCollectionTemplate(patch: Partial<CollectionTemplateSettings>) {
+        dispatch({ type: "collectionTemplate/update", patch });
+      },
+
+      navigate: (path: string) => dispatch({ type: "ui/navigate", path }),
+      select: (selection: Selection) =>
+        dispatch({ type: "ui/select", selection }),
 
       replaceTheme(theme: ThemeSettings) {
         dispatch({ type: "theme/replace", theme });
@@ -147,7 +278,7 @@ export function useThemeActions() {
       redo: () => dispatch({ type: "history/redo" }),
       save: () => dispatch({ type: "editor/save", at: Date.now() }),
       discard: () => dispatch({ type: "editor/discard" }),
-      setTab: (tab: SectionId) => dispatch({ type: "ui/set-tab", tab }),
+      setTab: (tab: TabId) => dispatch({ type: "ui/set-tab", tab }),
       setDevice: (device: Device) =>
         dispatch({ type: "ui/set-device", device }),
     }),

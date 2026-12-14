@@ -42,17 +42,19 @@ describe("persistence", () => {
     localStorage.setItem(SAVED_KEY, "{not json");
     localStorage.setItem(
       DRAFT_KEY,
-      JSON.stringify({ version: 1, savedAt: null, theme: { general: {} } }),
+      JSON.stringify({ savedAt: null, theme: { general: {} } }),
     );
     const loaded = loadThemes(DEFAULT_THEME);
     expect(loaded.recovered).toBe(true);
     expect(loaded.draft).toEqual(DEFAULT_THEME);
   });
 
-  it("rejects an unknown storage version", () => {
+  it("rejects a theme stored in an older shape (no pages)", () => {
+    const withoutPages: Partial<typeof edited> = { ...edited };
+    delete withoutPages.pages;
     localStorage.setItem(
       DRAFT_KEY,
-      JSON.stringify({ version: 99, savedAt: null, theme: edited }),
+      JSON.stringify({ savedAt: null, theme: withoutPages }),
     );
     const loaded = loadThemes(DEFAULT_THEME);
     expect(loaded.recovered).toBe(true);

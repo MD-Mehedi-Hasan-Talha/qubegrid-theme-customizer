@@ -63,5 +63,6 @@ window.matchMedia ??= (query: string) =>
   }) as MediaQueryList;
 
 Element.prototype.scrollIntoView ??= () => {};
+Element.prototype.scrollTo ??= () => {};
 Element.prototype.hasPointerCapture ??= () => false;
 Element.prototype.releasePointerCapture ??= () => {};
