@@ -1,80 +1,51 @@
 "use client";
 
-import { AnimatePresence, motion } from "framer-motion";
-import { LayoutDashboard } from "lucide-react";
-import { useCallback, type MouseEvent, type ReactNode } from "react";
-import { useDraftTheme, useThemeActions } from "@/hooks/use-theme";
-import type { BodySectionId } from "@/types/theme";
+import { SearchX } from "lucide-react";
+import { matchStoreRoute } from "@/lib/store-routes";
+import type { ThemeSettings } from "@/types/theme";
+import { PageRenderer, type EditorOverlay } from "./page-renderer";
 import { AnnouncementBar } from "./sections/announcement-bar";
-import { FeaturedProducts } from "./sections/featured-products";
-import { HeroSection } from "./sections/hero-section";
 import { StoreFooter } from "./sections/store-footer";
 import { StoreHeader } from "./sections/store-header";
-
-/** Links in the preview must never navigate away from the editor. */
-function preventNavigation(event: MouseEvent<HTMLElement>) {
-  if ((event.target as HTMLElement).closest("a[href]")) event.preventDefault();
-}
+import { StoreLink } from "./store-navigation";
 
 /**
- * Composes the storefront from the draft theme: pinned header and footer, body
- * sections in `sectionOrder`, disabled sections removed with an exit animation.
- * Each section receives only its own slice, so it re-renders only when that changes.
+ * The whole store page for `path`: pinned announcement, header and footer around the
+ * page's own sections, or a store 404 for unknown paths. It only reads the theme it
+ * is given (the draft in the editor, the saved theme on /store), and every section
+ * receives only its own slice, so it re-renders only when that slice changes.
  */
-export function Storefront() {
-  const theme = useDraftTheme();
-  const { setTab } = useThemeActions();
-  const { general, header, hero, featuredProducts, footer, sectionOrder } =
-    theme;
-  const openProductPicker = useCallback(
-    () => setTab("featuredProducts"),
-    [setTab],
-  );
-
-  const bodySections: Record<
-    BodySectionId,
-    { enabled: boolean; node: ReactNode }
-  > = {
-    hero: { enabled: hero.enabled, node: <HeroSection settings={hero} /> },
-    featuredProducts: {
-      enabled: featuredProducts.enabled,
-      node: (
-        <FeaturedProducts
-          settings={featuredProducts}
-          onChooseProducts={openProductPicker}
-        />
-      ),
-    },
-  };
-  const visible = sectionOrder.filter((id) => bodySections[id].enabled);
+export function Storefront({
+  theme,
+  path,
+  editor,
+}: {
+  theme: ThemeSettings;
+  path: string;
+  editor?: EditorOverlay;
+}) {
+  const { general, header, footer } = theme;
+  const route = matchStoreRoute(path);
   const announcement =
     header.showAnnouncement && header.announcementText.trim();
 
   return (
-    <div
-      className="flex min-h-full flex-col"
-      onClickCapture={preventNavigation}
-    >
+    <div className="flex min-h-full flex-col">
       {announcement && <AnnouncementBar text={announcement} />}
       <StoreHeader settings={header} storeName={general.storeName} />
 
-      {/* Not <main>: the storefront is content inside the editor's own <main>. */}
+      {/* Not <main> in the editor: the storefront sits inside the editor's own <main>. */}
       <div className="flex-1">
-        <AnimatePresence initial={false} mode="popLayout">
-          {visible.map((id) => (
-            <motion.div
-              key={id}
-              layout="position"
-              initial={{ opacity: 0, y: 12 }}
-              animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, y: -12 }}
-              transition={{ duration: 0.25, ease: "easeOut" }}
-            >
-              {bodySections[id].node}
-            </motion.div>
-          ))}
-        </AnimatePresence>
-        {visible.length === 0 && <EmptyBody />}
+        {route ? (
+          <PageRenderer
+            key={route.pageId}
+            theme={theme}
+            page={theme.pages[route.pageId]}
+            editor={editor}
+          />
+        ) : (
+          <StoreNotFound />
+        )}
       </div>
 
       <StoreFooter settings={footer} storeName={general.storeName} />
@@ -82,14 +53,20 @@ export function Storefront() {
   );
 }
 
-function EmptyBody() {
+export function StoreNotFound() {
   return (
     <div className="mx-auto flex max-w-md flex-col items-center gap-3 px-6 py-24 text-center">
-      <LayoutDashboard className="size-8 text-neutral-400" aria-hidden />
-      <p className="font-semibold">This page has no sections yet</p>
+      <SearchX className="size-8 text-neutral-400" aria-hidden />
+      <h1 className="text-2xl font-bold">Page not found</h1>
       <p className="text-sm text-neutral-500">
-        Turn on the Hero or Featured products section to fill the page.
+        The page you&apos;re looking for doesn&apos;t exist or has moved.
       </p>
+      <StoreLink
+        href="/"
+        className="mt-2 rounded-full bg-store-primary px-6 py-3 text-sm font-semibold text-store-on-primary"
+      >
+        Back to home
+      </StoreLink>
     </div>
   );
 }

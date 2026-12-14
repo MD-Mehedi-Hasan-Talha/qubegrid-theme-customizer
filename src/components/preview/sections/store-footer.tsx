@@ -2,6 +2,7 @@ import { memo } from "react";
 import { SOCIAL_PLATFORM_LABELS } from "@/config/social";
 import type { FooterSettings } from "@/types/theme";
 import { SOCIAL_ICONS } from "../social-icons";
+import { StoreLink } from "../store-navigation";
 
 /** Replaces `{year}` and `{store}` in the copyright text. */
 export function formatCopyright(
@@ -41,13 +42,13 @@ export const StoreFooter = memo(function StoreFooter({
                 const Icon = SOCIAL_ICONS[link.platform];
                 return (
                   <li key={link.id}>
-                    <a
+                    <StoreLink
                       href={link.url}
                       aria-label={SOCIAL_PLATFORM_LABELS[link.platform]}
                       className="flex size-10 items-center justify-center rounded-full border border-current/25 transition hover:bg-current/10"
                     >
                       <Icon className="size-5" aria-hidden />
-                    </a>
+                    </StoreLink>
                   </li>
                 );
               })}

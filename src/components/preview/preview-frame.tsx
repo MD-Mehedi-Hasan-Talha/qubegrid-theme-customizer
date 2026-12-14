@@ -3,22 +3,16 @@
 import { AnimatePresence, motion } from "framer-motion";
 import { Lock } from "lucide-react";
 import type { PropsWithChildren } from "react";
+import { displayStoreUrl } from "@/lib/site-url";
 import type { Device } from "@/state/editor-reducer";
 
 export const MOBILE_WIDTH = 390;
 export const MOBILE_HEIGHT = 780;
 
-function storeDomain(storeName: string) {
-  const slug = storeName
-    .toLowerCase()
-    .replace(/[^a-z0-9]+/g, "-")
-    .replace(/^-|-$/g, "");
-  return `${slug || "your-store"}.qubegrid.shop`;
-}
-
 interface PreviewFrameProps extends PropsWithChildren {
   device: Device;
-  storeName: string;
+  /** Store path being previewed; the address bar shows its public URL. */
+  path: string;
 }
 
 /**
@@ -26,11 +20,7 @@ interface PreviewFrameProps extends PropsWithChildren {
  * animated; the storefront inside uses container queries, so its layout really
  * switches to the phone layout instead of just being squeezed.
  */
-export function PreviewFrame({
-  device,
-  storeName,
-  children,
-}: PreviewFrameProps) {
+export function PreviewFrame({ device, path, children }: PreviewFrameProps) {
   const mobile = device === "mobile";
 
   return (
@@ -76,7 +66,7 @@ export function PreviewFrame({
               </span>
               <span className="mx-auto flex max-w-md min-w-0 flex-1 items-center justify-center gap-1.5 truncate rounded-md bg-white px-3 py-1 text-xs text-neutral-500">
                 <Lock className="size-3 shrink-0" />
-                <span className="truncate">{storeDomain(storeName)}</span>
+                <span className="truncate">{displayStoreUrl(path)}</span>
               </span>
               <span className="w-12" />
             </motion.div>

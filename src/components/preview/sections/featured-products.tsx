@@ -5,6 +5,7 @@ import { memo, useMemo } from "react";
 import { PRODUCTS_BY_ID } from "@/data/products";
 import type { FeaturedProductsSettings, Product } from "@/types/theme";
 import { ProductCard } from "../product-card";
+import { StoreLink } from "../store-navigation";
 
 interface FeaturedProductsProps {
   settings: FeaturedProductsSettings;
@@ -35,12 +36,12 @@ export const FeaturedProducts = memo(function FeaturedProducts({
           {heading.trim() || "Featured products"}
         </h2>
         {products.length > 0 && (
-          <a
+          <StoreLink
             href="/shop"
             className="shrink-0 text-sm font-semibold text-store-primary-ink hover:underline"
           >
             View all
-          </a>
+          </StoreLink>
         )}
       </div>
 

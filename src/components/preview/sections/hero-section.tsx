@@ -3,6 +3,7 @@ import { memo } from "react";
 import { cn } from "@/lib/utils";
 import type { HeroSettings } from "@/types/theme";
 import { SafeImage } from "../safe-image";
+import { StoreLink } from "../store-navigation";
 
 export const HeroSection = memo(function HeroSection({
   settings,
@@ -51,13 +52,13 @@ export const HeroSection = memo(function HeroSection({
             </p>
           )}
           {buttonText.trim() && (
-            <a
+            <StoreLink
               href={buttonUrl || "#"}
               className="inline-flex items-center gap-2 rounded-full bg-store-primary px-6 py-3 text-sm font-semibold text-store-on-primary shadow-lg transition hover:brightness-110"
             >
               <span className="max-w-60 truncate">{buttonText}</span>
               <ArrowRight className="size-4" aria-hidden />
-            </a>
+            </StoreLink>
           )}
         </div>
       </div>

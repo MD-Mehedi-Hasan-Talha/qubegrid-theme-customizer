@@ -5,6 +5,7 @@ import { Menu, Search, ShoppingBag, X } from "lucide-react";
 import { memo, useEffect, useId, useRef, useState } from "react";
 import type { HeaderSettings } from "@/types/theme";
 import { SafeImage } from "../safe-image";
+import { StoreLink } from "../store-navigation";
 
 interface StoreHeaderProps {
   settings: HeaderSettings;
@@ -44,8 +45,8 @@ export const StoreHeader = memo(function StoreHeader({
             </button>
           )}
 
-          <a
-            href="#"
+          <StoreLink
+            href="/"
             className="flex min-w-0 items-center"
             aria-label={`${name} home`}
           >
@@ -59,19 +60,19 @@ export const StoreHeader = memo(function StoreHeader({
             ) : (
               textLogo
             )}
-          </a>
+          </StoreLink>
 
           {hasNav && (
             <nav aria-label="Main" className="ml-6 hidden flex-1 @3xl:block">
               <ul className="flex items-center gap-6">
                 {navItems.map((item) => (
                   <li key={item.id}>
-                    <a
+                    <StoreLink
                       href={item.href}
                       className="text-sm font-medium text-neutral-700 transition-colors hover:text-store-primary-ink"
                     >
                       {item.label || "Untitled"}
-                    </a>
+                    </StoreLink>
                   </li>
                 ))}
               </ul>
@@ -175,13 +176,13 @@ function MobileMenu({
               <ul className="flex flex-col p-2">
                 {settings.navItems.map((item) => (
                   <li key={item.id}>
-                    <a
+                    <StoreLink
                       href={item.href}
                       onClick={onClose}
                       className="block rounded-md px-3 py-3 text-base font-medium hover:bg-store-primary-soft"
                     >
                       {item.label || "Untitled"}
-                    </a>
+                    </StoreLink>
                   </li>
                 ))}
               </ul>

@@ -1,9 +1,15 @@
 "use client";
 
-import { useMemo, type CSSProperties, type PropsWithChildren } from "react";
+import {
+  useEffect,
+  useMemo,
+  useRef,
+  type CSSProperties,
+  type PropsWithChildren,
+} from "react";
 import { FONTS } from "@/config/fonts";
-import { useThemeSection } from "@/hooks/use-theme";
 import { inkOn, mix, readableTextOn } from "@/lib/color";
+import type { GeneralSettings } from "@/types/theme";
 
 /**
  * The only place store colours and fonts enter the preview: they become CSS
@@ -11,9 +17,21 @@ import { inkOn, mix, readableTextOn } from "@/lib/color";
  * (`bg-store-primary`, `text-store-on-primary`, …). It is also the container for
  * container queries, so the storefront responds to the frame width, not the window.
  */
-export function ThemeScope({ children }: PropsWithChildren) {
-  const { primaryColor, secondaryColor, fontFamily } =
-    useThemeSection("general");
+export function ThemeScope({
+  general,
+  scrollKey,
+  children,
+}: PropsWithChildren<{
+  general: GeneralSettings;
+  /** Scrolls back to the top whenever this changes (e.g. the previewed page). */
+  scrollKey?: string;
+}>) {
+  const { primaryColor, secondaryColor, fontFamily } = general;
+  const scroller = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    scroller.current?.scrollTo({ top: 0 });
+  }, [scrollKey]);
 
   const style = useMemo(
     () =>
@@ -37,7 +55,7 @@ export function ThemeScope({ children }: PropsWithChildren) {
       style={style}
       className="@container relative h-full bg-white font-store text-neutral-900 [contain:layout_paint]"
     >
-      <div className="h-full overflow-y-auto overscroll-contain">
+      <div ref={scroller} className="h-full overflow-y-auto overscroll-contain">
         {children}
       </div>
     </div>
