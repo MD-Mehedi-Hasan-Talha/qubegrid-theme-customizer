@@ -31,7 +31,9 @@ export function SectionTabs() {
             <TabsTrigger
               key={schema.id}
               value={schema.id}
-              className="flex h-auto flex-col gap-1 px-1 py-1.5 text-[11px]"
+              // Tabs activate on focus, so the focused tab is always the highlighted one;
+              // the extra focus outline (also drawn after a mouse click) is redundant.
+              className="flex h-auto flex-col gap-1 px-1 py-1.5 text-[11px] focus-visible:border-transparent focus-visible:ring-0 focus-visible:outline-none"
             >
               <schema.icon className="size-4" aria-hidden />
               {schema.tabLabel}
