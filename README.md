@@ -1,5 +1,7 @@
 # QubeGrid Theme Customizer
 
+[![CI](https://github.com/MD-Mehedi-Hasan-Talha/qubegrid-theme-customizer/actions/workflows/ci.yml/badge.svg)](https://github.com/MD-Mehedi-Hasan-Talha/qubegrid-theme-customizer/actions/workflows/ci.yml)
+
 A client-side theme editor for a QubeGrid storefront: a settings panel on the left and a live storefront preview on the right. Each change shows up in the preview as you make it, in desktop and mobile layouts.
 
 **Live demo:** _link added after deployment_
