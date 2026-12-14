@@ -1,36 +1,178 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# QubeGrid Theme Customizer
 
-## Getting Started
+A client-side theme editor for a QubeGrid storefront: a settings panel on the left and a live storefront preview on the right. Each change shows up in the preview as you make it, in desktop and mobile layouts.
 
-First, run the development server:
+**Live demo:** _link added after deployment_
+
+![Editing the hero heading, brand colour and font, then switching to the mobile preview](docs/demo.gif)
+
+## Features
+
+### Core
+
+- [x] Two-pane dashboard: settings panel left, live preview right (stacks with an Edit/Preview switch below `lg`)
+- [x] Tabs for **General, Header, Hero, Featured Products, Footer**
+- [x] General: store name, primary and secondary colour, font family
+- [x] Header: logo URL, navigation items, announcement bar toggle and text
+- [x] Hero: heading, subheading, background image, button text and link, enable/disable
+- [x] Featured Products: heading, number of products, product picker, enable/disable
+- [x] Footer: description, social links, copyright text
+- [x] Preview updates instantly, with no submit step and no page refresh
+- [x] Desktop / Mobile preview modes
+- [x] Disabled sections disappear from the preview
+- [x] Colours drive the storefront through CSS variables
+
+### Bonus
+
+- [x] **Undo / redo** with toolbar buttons and `Ctrl/Cmd+Z`, `Ctrl/Cmd+Shift+Z` (typing is merged into one step per word burst)
+- [x] **Drag-and-drop** for page sections, nav items, social links and featured products, including keyboard dragging
+- [x] **Local image upload** for the logo and hero background, with a 1 MB cap
+- [x] **Dynamic form renderer**: every tab is generated from a schema
+- [x] **Smooth preview-mode transitions** between desktop and mobile
+- [x] **Confirm before discarding** changes, plus a browser warning when leaving with unsaved changes
+
+### Extras
+
+- Draft autosave plus an explicit **Save**, with a "Saved 2 minutes ago" status and `Ctrl/Cmd+S`
+- **Export / import** the theme as JSON, and **Reset to defaults** (both undoable)
+- **Automatic text contrast**: text on brand colours flips between light and dark, and pale brand colours are darkened for links on white
+- `{year}` and `{store}` tokens in the copyright text
+- Inline URL validation that keeps the preview on the last valid value
+- Empty states, broken-image fallbacks and long-text handling
+- **Accessibility**: zero axe violations; tabs, dialogs, sliders and drag-and-drop all work by keyboard; respects `prefers-reduced-motion`
+
+| Desktop                                         | Mobile                                        |
+| ----------------------------------------------- | --------------------------------------------- |
+| ![Desktop preview](docs/screenshot-desktop.png) | ![Mobile preview](docs/screenshot-mobile.png) |
+
+## Tech stack
+
+| Package                                           | Why                                                                                                     |
+| ------------------------------------------------- | ------------------------------------------------------------------------------------------------------- |
+| Next.js 16 (App Router), React 19                 | Required by the brief. `page.tsx` is a Server Component; only the customizer ships as client JavaScript |
+| TypeScript (`strict`, `noUncheckedIndexedAccess`) | Mapped types tie every action's section, key and value together                                         |
+| Tailwind CSS 4                                    | Theme tokens read CSS variables; container queries drive the mobile preview                             |
+| shadcn/ui (Radix)                                 | Accessible primitives (tabs, switch, slider, select, dialogs) as owned code                             |
+| @dnd-kit                                          | Sortable lists with keyboard support and screen-reader announcements                                    |
+| Framer Motion                                     | Device-frame transition and section enter/exit animations                                               |
+| zod                                               | Validates anything read from localStorage or imported from a file                                       |
+| sonner, lucide-react                              | Toasts and icons                                                                                        |
+| Vitest + Testing Library                          | Reducer, utility, component and integration tests                                                       |
+
+State uses plain React (`useReducer` + Context); there is no Redux or Zustand. The brief asks for React Hooks, and a reducer makes undo/redo a small pure wrapper.
+
+## Getting started
+
+Requires Node 24 (see `.nvmrc`) and pnpm.
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+pnpm install
+pnpm dev          # http://localhost:3000
+pnpm test         # unit, component and integration tests
+pnpm lint && pnpm typecheck
+pnpm build && pnpm start
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+No environment variables are needed.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Project structure
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+```
+src/
+  app/                    layout (fonts, toaster), page (Server Component), global CSS tokens
+  components/
+    customizer/           editor UI: shell, toolbar, tabs, layout list, dialogs, menus
+      form-renderer/      schema → fields: renderer, registry, field components
+    preview/              storefront: device frame, theme scope, sections, product card
+    ui/                   shadcn/ui primitives
+  config/                 section schemas, default theme, fonts, social platforms
+  data/                   12 mock products
+  hooks/                  typed state hooks and editor side effects
+  lib/                    colour contrast, URL validation, zod schemas, theme files
+  state/                  reducers, history wrapper, context, persistence
+  types/                  ThemeSettings and the typed action helpers
+  __tests__/              Vitest suites mirroring src/
+```
 
-## Learn More
+## Architecture
 
-To learn more about Next.js, take a look at the following resources:
+Data flows one way. The panel dispatches actions, the provider reduces them, and the preview only reads. The two sides never import each other.
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+```
+ Settings panel ──dispatch──▶ EditorProvider (useReducer) ──state──▶ Live preview
+ (forms, toolbar)             editorReducer                         (ThemeScope + sections)
+                              └─ withHistory(themeReducer)
+                                             │
+                                  localStorage (draft / saved)
+```
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+### One serialisable state object
 
-## Deploy on Vercel
+`ThemeSettings` (`src/types/theme.ts`) is the single source of truth. Saving, undo, discard, export and the tests all work on the same object, and nothing in the preview keeps its own copy.
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+### Three reducer layers
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+1. **`themeReducer`** is pure and handles domain changes: field updates, list add/edit/remove/move, and section reorder. Updates use structural sharing, so untouched sections keep their identity and their memoised components skip re-rendering.
+2. **`withHistory(reducer)`** is a generic higher-order reducer that adds `{ past, present, future }`.
+   - Past is capped at 100 steps.
+   - Edits to the same field within 600 ms merge into one step. The timestamp travels in the action, so the reducer stays pure.
+   - Any new edit clears the redo stack.
+3. **`editorReducer`** adds the last saved theme, the save time and UI state.
+   - The active tab and device sit **outside** history on purpose: undo reverts content, not where you are.
+   - `isDirty` is derived with a structural comparison, so undoing back to the saved state clears the badge.
+   - Discard is an ordinary undoable edit back to the saved theme.
+
+### Typed actions
+
+`FieldUpdate` is a mapped type, so `{ section: 'hero', key: 'enabled', value: 'yes' }` does not compile. A test checks this with `@ts-expect-error`. List actions use the same pattern, so a social link can't be added to the nav items.
+
+### Context split and hooks
+
+State and dispatch live in separate contexts. `dispatch` is stable, so components that only dispatch never re-render on state changes. Components never touch context directly; they use hooks:
+
+- `useThemeSection('hero')` returns that slice, typed as `HeroSettings`.
+- `useThemeActions()` returns memoised, typed action creators: `updateField`, `addListItem`, `undo`, `save` and others. Impure values (ids, timestamps) are created here, never in a reducer.
+- `useEditorStatus()` returns `{ canUndo, canRedo, isDirty, lastSavedAt, hydrated }`.
+
+## Schema-driven forms
+
+Every tab is data in `src/config/section-schemas.ts`. `FormRenderer` looks up `FIELD_REGISTRY[field.type]` and wires the value and one stable change handler to it. Adding a field is one line:
+
+```ts
+{ type: "text", key: "buttonText", label: "Button text", maxLength: 30 },
+```
+
+`FieldDef<S>` only accepts a `key` whose type matches the field. A colour picker can't be bound to a boolean, and a typo in a key is a compile error. Fields support `description`, a computed `hint` (e.g. "2 of 4 selected") and `visibleWhen` (the announcement text only shows while the bar is on).
+
+## Theming and the mobile preview
+
+- **CSS variables.** `ThemeScope` writes `--store-primary`, `--store-on-primary`, `--store-primary-ink`, `--store-secondary`, `--store-font` and more on one element. Tailwind tokens (`bg-store-primary`, `text-store-on-primary`, …) read them, so a colour change is one style update and no section knows which colour was picked.
+- **Contrast.** `readableTextOn()` picks white or near-black text by WCAG contrast. `inkOn()` darkens a pale brand colour just enough (4.5:1) for links and outlined buttons on white.
+- **Fonts.** Five Google fonts load once through `next/font`, each as a CSS variable. Switching font only changes `--store-font`: no network request and no layout jump.
+- **Container queries, not an iframe.** In a desktop browser, media queries see the whole window, so a 390 px "phone" would still get the desktop layout. The storefront uses container queries (`@2xl:grid-cols-3`, `@3xl:block`), so Mobile mode is a real responsive render that shares React state with the editor. An iframe would also give true media queries, but needs a portal or `postMessage` bridge and duplicated styles.
+
+## Persistence
+
+- **Two keys.** `qubegrid:theme:draft:v1` autosaves 400 ms after the last change. `qubegrid:theme:saved:v1` changes only on Save. Each is stored as `{ version, savedAt, theme }`.
+- **Validation.** On load, both are checked with zod. Corrupt, outdated or hand-edited data falls back to the defaults with a toast instead of crashing. The `version` field leaves room for migrations.
+- **Hydration.** The server renders defaults, and storage is read after mount behind a short skeleton, so there is no hydration mismatch.
+- **Uploads.** Images are stored as data URLs because object URLs die on reload. A full storage quota is caught and reported, and the in-memory state is kept.
+
+## Testing
+
+`pnpm test` runs 60 tests:
+
+- reducers: every action, history coalescing and the cap, save, discard, dirty state
+- colour contrast, URL validation, persistence (corrupt data, unknown version, full quota), and theme file import/export
+- `FormRenderer`: the right control per field type, typed dispatches, invalid URLs keeping the last valid value, list limits
+- integration: typing a hero heading updates the preview; switching Hero off removes it and `Ctrl+Z` brings it back; colours become CSS variables with readable text; only selected products render
+
+CI (`.github/workflows/ci.yml`) runs lint, format check, typecheck, tests and a production build on every push.
+
+## Trade-offs and next steps
+
+- **Images in localStorage** are capped at 1 MB; IndexedDB or an upload API is the production answer.
+- **Server persistence** with optimistic updates, and per-store multi-user editing.
+- **Section templates and a block library** beyond the fixed hero and product grid.
+- **Playwright end-to-end tests** in CI (the flows were checked manually with a scripted browser).
+- **i18n** for store copy, including Bangla.
