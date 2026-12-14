@@ -18,6 +18,7 @@ export const ColorField = memo(function ColorField({
   const commit = (next: string) => {
     const hex = normalizeHex(next);
     if (hex && hex !== value) onFieldChange(def.key, hex, { coalesce: true });
+    return hex ?? undefined;
   };
   const { text, error, onTextChange } = useValidatedText(
     value,
