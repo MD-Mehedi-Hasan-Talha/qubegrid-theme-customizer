@@ -37,7 +37,7 @@ export const FeaturedProducts = memo(function FeaturedProducts({
         {products.length > 0 && (
           <a
             href="/shop"
-            className="shrink-0 text-sm font-semibold text-store-primary hover:underline"
+            className="shrink-0 text-sm font-semibold text-store-primary-ink hover:underline"
           >
             View all
           </a>

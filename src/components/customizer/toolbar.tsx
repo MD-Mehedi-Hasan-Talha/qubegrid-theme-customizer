@@ -110,7 +110,7 @@ export function Toolbar() {
           <ToggleGroupItem
             value="desktop"
             aria-label="Desktop preview"
-            className="px-2.5"
+            className="px-2.5 data-[state=on]:bg-foreground data-[state=on]:text-background"
           >
             <Monitor aria-hidden />
             <span className="hidden xl:inline">Desktop</span>
@@ -118,7 +118,7 @@ export function Toolbar() {
           <ToggleGroupItem
             value="mobile"
             aria-label="Mobile preview"
-            className="px-2.5"
+            className="px-2.5 data-[state=on]:bg-foreground data-[state=on]:text-background"
           >
             <Smartphone aria-hidden />
             <span className="hidden xl:inline">Mobile</span>

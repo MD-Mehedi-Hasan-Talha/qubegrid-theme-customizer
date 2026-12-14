@@ -68,3 +68,19 @@ export function mix(a: HexColor, b: HexColor, amount: number): HexColor {
   const cb = hexToRgb(b);
   return rgbToHex(ca.map((c, i) => c + (cb[i]! - c) * amount) as Rgb);
 }
+
+/**
+ * Darkens `color` just enough to reach `minRatio` contrast against `background`,
+ * so a pale brand colour still works for text links and outlined buttons.
+ */
+export function inkOn(
+  color: HexColor,
+  background: HexColor = LIGHT_TEXT,
+  minRatio = 4.5,
+): HexColor {
+  for (let amount = 0; amount <= 1; amount += 0.05) {
+    const candidate = mix(color, "#000000", amount);
+    if (contrastRatio(candidate, background) >= minRatio) return candidate;
+  }
+  return DARK_TEXT;
+}

@@ -82,14 +82,7 @@ export function PreviewFrame({
             </motion.div>
           )}
         </AnimatePresence>
-
-        {/* translateZ(0) makes this non-scrolling wrapper the containing block for
-            `fixed` children, so the mobile menu covers the frame, not the window. */}
-        <div className="relative min-h-0 flex-1 [transform:translateZ(0)]">
-          <div className="h-full overflow-y-auto overscroll-contain">
-            {children}
-          </div>
-        </div>
+        <div className="min-h-0 flex-1">{children}</div>
       </motion.div>
     </div>
   );

@@ -3,7 +3,7 @@
 import { useMemo, type CSSProperties, type PropsWithChildren } from "react";
 import { FONTS } from "@/config/fonts";
 import { useThemeSection } from "@/hooks/use-theme";
-import { mix, readableTextOn } from "@/lib/color";
+import { inkOn, mix, readableTextOn } from "@/lib/color";
 
 /**
  * The only place store colours and fonts enter the preview: they become CSS
@@ -20,6 +20,7 @@ export function ThemeScope({ children }: PropsWithChildren) {
       ({
         "--store-primary": primaryColor,
         "--store-on-primary": readableTextOn(primaryColor),
+        "--store-primary-ink": inkOn(primaryColor),
         "--store-primary-soft": mix(primaryColor, "#FFFFFF", 0.88),
         "--store-secondary": secondaryColor,
         "--store-on-secondary": readableTextOn(secondaryColor),
@@ -29,11 +30,16 @@ export function ThemeScope({ children }: PropsWithChildren) {
   );
 
   return (
+    // `contain: layout paint` makes this element the containing block for `fixed`
+    // descendants, so the mobile menu covers the frame, not the window. It doesn't
+    // scroll itself (the inner element does), so the menu stays in view.
     <div
       style={style}
-      className="@container min-h-full bg-white font-store text-neutral-900"
+      className="@container relative h-full bg-white font-store text-neutral-900 [contain:layout_paint]"
     >
-      {children}
+      <div className="h-full overflow-y-auto overscroll-contain">
+        {children}
+      </div>
     </div>
   );
 }

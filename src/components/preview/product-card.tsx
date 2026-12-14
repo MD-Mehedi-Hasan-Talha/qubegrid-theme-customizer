@@ -33,7 +33,7 @@ export const ProductCard = memo(function ProductCard({
       </div>
       <button
         type="button"
-        className="mt-auto rounded-full border border-store-primary px-4 py-2 text-xs font-semibold text-store-primary transition-colors hover:bg-store-primary hover:text-store-on-primary"
+        className="mt-auto rounded-full border border-store-primary-ink px-4 py-2 text-xs font-semibold text-store-primary-ink transition-colors hover:bg-store-primary hover:text-store-on-primary"
       >
         Add to cart
       </button>

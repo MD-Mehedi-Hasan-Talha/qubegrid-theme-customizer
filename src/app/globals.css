@@ -9,6 +9,7 @@
   --color-store-primary: var(--store-primary);
   --color-store-on-primary: var(--store-on-primary);
   --color-store-primary-soft: var(--store-primary-soft);
+  --color-store-primary-ink: var(--store-primary-ink);
   --color-store-secondary: var(--store-secondary);
   --color-store-on-secondary: var(--store-on-secondary);
   --font-store: var(--store-font);

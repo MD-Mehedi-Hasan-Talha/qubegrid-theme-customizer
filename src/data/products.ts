@@ -99,6 +99,7 @@ export const PRODUCTS_BY_ID: ReadonlyMap<Product["id"], Product> = new Map(
 const bdt = new Intl.NumberFormat("en-BD", {
   style: "currency",
   currency: "BDT",
+  currencyDisplay: "narrowSymbol",
   maximumFractionDigits: 0,
 });
 

@@ -26,87 +26,90 @@ export const StoreHeader = memo(function StoreHeader({
     </span>
   );
 
+  // The menu sits outside <header>: the header's backdrop-blur would otherwise become
+  // the containing block for the menu's `fixed` overlay.
   return (
-    <header className="sticky top-0 z-20 border-b border-neutral-200 bg-white/95 backdrop-blur">
-      <div className="mx-auto flex h-16 max-w-6xl items-center gap-4 px-4 @2xl:px-8">
-        {hasNav && (
-          <button
-            type="button"
-            className="-ml-2 flex size-9 items-center justify-center rounded-md hover:bg-neutral-100 @3xl:hidden"
-            aria-label="Open menu"
-            aria-expanded={menuOpen}
-            onClick={() => setMenuOpen(true)}
-          >
-            <Menu className="size-5" aria-hidden />
-          </button>
-        )}
-
-        <a
-          href="#"
-          className="flex min-w-0 items-center"
-          aria-label={`${name} home`}
-        >
-          {logoUrl ? (
-            <SafeImage
-              src={logoUrl}
-              alt={name}
-              className="h-9 max-w-40 object-contain"
-              fallback={textLogo}
-            />
-          ) : (
-            textLogo
+    <>
+      <header className="sticky top-0 z-20 border-b border-neutral-200 bg-white/95 backdrop-blur">
+        <div className="mx-auto flex h-16 max-w-6xl items-center gap-4 px-4 @2xl:px-8">
+          {hasNav && (
+            <button
+              type="button"
+              className="-ml-2 flex size-9 items-center justify-center rounded-md hover:bg-neutral-100 @3xl:hidden"
+              aria-label="Open menu"
+              aria-expanded={menuOpen}
+              onClick={() => setMenuOpen(true)}
+            >
+              <Menu className="size-5" aria-hidden />
+            </button>
           )}
-        </a>
 
-        {hasNav && (
-          <nav aria-label="Main" className="ml-6 hidden flex-1 @3xl:block">
-            <ul className="flex items-center gap-6">
-              {navItems.map((item) => (
-                <li key={item.id}>
-                  <a
-                    href={item.href}
-                    className="text-sm font-medium text-neutral-700 transition-colors hover:text-store-primary"
-                  >
-                    {item.label || "Untitled"}
-                  </a>
-                </li>
-              ))}
-            </ul>
-          </nav>
-        )}
+          <a
+            href="#"
+            className="flex min-w-0 items-center"
+            aria-label={`${name} home`}
+          >
+            {logoUrl ? (
+              <SafeImage
+                src={logoUrl}
+                alt={name}
+                className="h-9 max-w-40 object-contain"
+                fallback={textLogo}
+              />
+            ) : (
+              textLogo
+            )}
+          </a>
 
-        <div className="ml-auto flex items-center gap-1">
-          <span
-            className="flex size-9 items-center justify-center rounded-md text-neutral-700"
-            aria-hidden
-          >
-            <Search className="size-5" />
-          </span>
-          <span
-            className="relative flex size-9 items-center justify-center rounded-md text-neutral-700"
-            aria-hidden
-          >
-            <ShoppingBag className="size-5" />
-            <span className="absolute top-0.5 right-0.5 flex size-4 items-center justify-center rounded-full bg-store-primary text-[10px] font-semibold text-store-on-primary">
-              2
+          {hasNav && (
+            <nav aria-label="Main" className="ml-6 hidden flex-1 @3xl:block">
+              <ul className="flex items-center gap-6">
+                {navItems.map((item) => (
+                  <li key={item.id}>
+                    <a
+                      href={item.href}
+                      className="text-sm font-medium text-neutral-700 transition-colors hover:text-store-primary-ink"
+                    >
+                      {item.label || "Untitled"}
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            </nav>
+          )}
+
+          <div className="ml-auto flex items-center gap-1">
+            <span
+              className="flex size-9 items-center justify-center rounded-md text-neutral-700"
+              aria-hidden
+            >
+              <Search className="size-5" />
             </span>
-          </span>
+            <span
+              className="relative flex size-9 items-center justify-center rounded-md text-neutral-700"
+              aria-hidden
+            >
+              <ShoppingBag className="size-5" />
+              <span className="absolute top-0.5 right-0.5 flex size-4 items-center justify-center rounded-full bg-store-primary text-[10px] font-semibold text-store-on-primary">
+                2
+              </span>
+            </span>
+          </div>
         </div>
-      </div>
-
+      </header>
       <MobileMenu
         open={menuOpen && hasNav}
         onClose={() => setMenuOpen(false)}
         settings={settings}
         storeName={name}
       />
-    </header>
+    </>
   );
 });
 
 /**
- * Slide-in drawer for small frames. It is `fixed`, and the preview frame sets a
- * transform, so the drawer is positioned inside the phone frame, not the window.
+ * Slide-in drawer for small frames. It is `fixed`, and <ThemeScope> is its
+ * containing block, so the drawer covers the phone frame, not the window.
  */
 function MobileMenu({
   open,
