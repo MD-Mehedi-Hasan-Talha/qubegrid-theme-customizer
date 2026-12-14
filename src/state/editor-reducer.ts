@@ -16,6 +16,8 @@ export interface EditorState {
   /** The theme as of the last explicit Save. Discard returns here. */
   saved: ThemeSettings;
   savedAt: number | null;
+  /** False until the persisted theme has been read from storage after mount. */
+  hydrated: boolean;
   /** UI state lives outside history: undo reverts content, not the active tab. */
   ui: { activeTab: SectionId; device: Device };
 }
@@ -42,6 +44,7 @@ export function createEditorState(theme: ThemeSettings): EditorState {
     history: createHistory(theme),
     saved: theme,
     savedAt: null,
+    hydrated: false,
     ui: { activeTab: "general", device: "desktop" },
   };
 }
@@ -70,6 +73,7 @@ export function editorReducer(
         history: createHistory(action.draft),
         saved: action.saved,
         savedAt: action.savedAt,
+        hydrated: true,
       };
 
     case "ui/set-tab":
