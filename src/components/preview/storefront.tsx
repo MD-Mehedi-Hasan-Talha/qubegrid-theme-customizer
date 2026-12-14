@@ -58,7 +58,8 @@ export function Storefront() {
       {announcement && <AnnouncementBar text={announcement} />}
       <StoreHeader settings={header} storeName={general.storeName} />
 
-      <main className="flex-1">
+      {/* Not <main>: the storefront is content inside the editor's own <main>. */}
+      <div className="flex-1">
         <AnimatePresence initial={false} mode="popLayout">
           {visible.map((id) => (
             <motion.div
@@ -74,7 +75,7 @@ export function Storefront() {
           ))}
         </AnimatePresence>
         {visible.length === 0 && <EmptyBody />}
-      </main>
+      </div>
 
       <StoreFooter settings={footer} storeName={general.storeName} />
     </div>

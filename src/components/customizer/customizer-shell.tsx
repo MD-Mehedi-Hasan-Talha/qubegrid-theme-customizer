@@ -57,7 +57,7 @@ export function CustomizerShell() {
         ))}
       </div>
 
-      <div className="grid min-h-0 flex-1 lg:grid-cols-[380px_minmax(0,1fr)]">
+      <main className="grid min-h-0 flex-1 grid-cols-[minmax(0,1fr)] lg:grid-cols-[380px_minmax(0,1fr)]">
         <aside
           id="pane-edit"
           aria-label="Theme settings"
@@ -78,7 +78,7 @@ export function CustomizerShell() {
         >
           <LivePreview hydrated={hydrated} />
         </section>
-      </div>
+      </main>
     </div>
   );
 }

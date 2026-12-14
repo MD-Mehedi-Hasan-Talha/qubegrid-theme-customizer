@@ -39,14 +39,14 @@ export const HeroSection = memo(function HeroSection({
         <div className="flex max-w-xl flex-col items-start gap-5 text-white">
           <h1
             className={cn(
-              "line-clamp-4 text-3xl leading-tight font-bold break-words @2xl:text-5xl",
+              "line-clamp-4 text-3xl leading-tight font-bold wrap-anywhere @2xl:text-5xl",
               !heading.trim() && "italic opacity-60",
             )}
           >
             {heading.trim() || "Add a heading"}
           </h1>
           {subheading.trim() && (
-            <p className="line-clamp-4 text-base break-words text-white/85 @2xl:text-lg">
+            <p className="line-clamp-4 text-base wrap-anywhere text-white/85 @2xl:text-lg">
               {subheading}
             </p>
           )}

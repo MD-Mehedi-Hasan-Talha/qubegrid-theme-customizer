@@ -176,7 +176,7 @@ export const ProductPickerField = memo(function ProductPickerField({
                 />
                 <span className="flex min-w-0 flex-1 flex-col">
                   <span className="truncate text-sm">{product.title}</span>
-                  <span className="text-xs text-muted-foreground">
+                  <span className="text-xs text-neutral-600">
                     {product.category} · {formatPrice(product.price)}
                   </span>
                 </span>

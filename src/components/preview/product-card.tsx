@@ -26,7 +26,7 @@ export const ProductCard = memo(function ProductCard({
       </div>
       <div className="flex flex-col gap-1">
         <p className="text-xs text-neutral-500">{product.category}</p>
-        <h3 className="line-clamp-2 text-sm font-medium break-words">
+        <h3 className="line-clamp-2 text-sm font-medium wrap-anywhere">
           {product.title}
         </h3>
         <p className="text-sm font-semibold">{formatPrice(product.price)}</p>

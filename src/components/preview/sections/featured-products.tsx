@@ -31,7 +31,7 @@ export const FeaturedProducts = memo(function FeaturedProducts({
   return (
     <section className="mx-auto w-full max-w-6xl px-4 py-12 @2xl:px-8 @2xl:py-16">
       <div className="mb-6 flex items-end justify-between gap-4">
-        <h2 className="text-2xl font-bold break-words @2xl:text-3xl">
+        <h2 className="text-2xl font-bold wrap-anywhere @2xl:text-3xl">
           {heading.trim() || "Featured products"}
         </h2>
         {products.length > 0 && (

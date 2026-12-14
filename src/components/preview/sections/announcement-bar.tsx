@@ -6,7 +6,7 @@ export const AnnouncementBar = memo(function AnnouncementBar({
   text: string;
 }) {
   return (
-    <div className="bg-store-secondary px-4 py-2 text-center text-xs font-medium tracking-wide break-words text-store-on-secondary">
+    <div className="bg-store-secondary px-4 py-2 text-center text-xs font-medium tracking-wide wrap-anywhere text-store-on-secondary">
       {text}
     </div>
   );

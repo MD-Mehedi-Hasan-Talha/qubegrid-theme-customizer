@@ -28,9 +28,9 @@ export const StoreFooter = memo(function StoreFooter({
     <footer className="bg-store-secondary text-store-on-secondary">
       <div className="mx-auto flex max-w-6xl flex-col gap-8 px-4 py-12 @2xl:flex-row @2xl:justify-between @2xl:px-8">
         <div className="flex max-w-md flex-col gap-3">
-          <p className="text-lg font-bold break-words">{name}</p>
+          <p className="text-lg font-bold wrap-anywhere">{name}</p>
           {description.trim() && (
-            <p className="text-sm break-words opacity-80">{description}</p>
+            <p className="text-sm wrap-anywhere opacity-80">{description}</p>
           )}
         </div>
         {socialLinks.length > 0 && (
@@ -57,7 +57,7 @@ export const StoreFooter = memo(function StoreFooter({
       </div>
       {copyright.trim() && (
         <div className="border-t border-current/15">
-          <p className="mx-auto max-w-6xl px-4 py-5 text-xs break-words opacity-70 @2xl:px-8">
+          <p className="mx-auto max-w-6xl px-4 py-5 text-xs wrap-anywhere opacity-70 @2xl:px-8">
             {formatCopyright(copyright, name, new Date().getFullYear())}
           </p>
         </div>
