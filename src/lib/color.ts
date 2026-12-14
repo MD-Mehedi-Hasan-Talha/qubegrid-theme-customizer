@@ -54,10 +54,34 @@ export function contrastRatio(a: HexColor, b: HexColor): number {
 export const LIGHT_TEXT: HexColor = "#FFFFFF";
 export const DARK_TEXT: HexColor = "#111111";
 
-/** Picks white or near-black text, whichever is more readable on `background`. */
+/** Screen luminance as defined by APCA (simple 2.4 exponent plus a soft black clamp). */
+function apcaLuminance(hex: HexColor): number {
+  const [r, g, b] = hexToRgb(hex).map((c) => (c / 255) ** 2.4) as Rgb;
+  const y = 0.2126729 * r + 0.7151522 * g + 0.072175 * b;
+  return y < 0.022 ? y + (0.022 - y) ** 1.414 : y;
+}
+
+/**
+ * APCA lightness contrast (Lc) of `text` on `background`, roughly -108 to 106.
+ * Positive for dark text on a light background, negative for light on dark.
+ * Unlike the WCAG 2 ratio, it tracks perception: WCAG 2 rates black on teal
+ * (#0D9488) as better than white, while APCA and the human eye prefer white.
+ */
+export function apcaContrast(text: HexColor, background: HexColor): number {
+  const yText = apcaLuminance(text);
+  const yBg = apcaLuminance(background);
+  if (yBg > yText) {
+    const s = (yBg ** 0.56 - yText ** 0.57) * 1.14;
+    return s < 0.1 ? 0 : (s - 0.027) * 100;
+  }
+  const s = (yBg ** 0.65 - yText ** 0.62) * 1.14;
+  return s > -0.1 ? 0 : (s + 0.027) * 100;
+}
+
+/** Picks white or near-black text, whichever reads better on `background` (APCA). */
 export function readableTextOn(background: HexColor): HexColor {
-  return contrastRatio(background, LIGHT_TEXT) >=
-    contrastRatio(background, DARK_TEXT)
+  return Math.abs(apcaContrast(LIGHT_TEXT, background)) >=
+    Math.abs(apcaContrast(DARK_TEXT, background))
     ? LIGHT_TEXT
     : DARK_TEXT;
 }

@@ -26,7 +26,7 @@ export function SectionTabs() {
       className="flex min-h-0 flex-1 flex-col gap-0"
     >
       <div className="border-b p-3">
-        <TabsList className="grid h-auto w-full grid-cols-5">
+        <TabsList className="grid h-auto w-full grid-cols-5 group-data-horizontal/tabs:h-auto">
           {SECTION_SCHEMAS.map((schema) => (
             <TabsTrigger
               key={schema.id}

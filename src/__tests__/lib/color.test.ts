@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
+  apcaContrast,
   contrastRatio,
   inkOn,
   mix,
@@ -23,6 +24,15 @@ describe("contrast", () => {
   it("computes the WCAG ratio between black and white", () => {
     expect(contrastRatio("#000000", "#FFFFFF")).toBeCloseTo(21, 0);
     expect(contrastRatio("#777777", "#777777")).toBeCloseTo(1, 5);
+  });
+
+  it("picks white text on teal, where WCAG 2 would wrongly pick black", () => {
+    // WCAG 2 ratios: black 5.0, white 3.7. Perceptually (APCA) white wins: Lc 70 vs 39.
+    expect(contrastRatio("#0D9488", "#111111")).toBeGreaterThan(
+      contrastRatio("#0D9488", "#FFFFFF"),
+    );
+    expect(readableTextOn("#0D9488")).toBe("#FFFFFF");
+    expect(Math.abs(apcaContrast("#FFFFFF", "#0D9488"))).toBeGreaterThan(60);
   });
 
   it("picks white text on dark colours and dark text on light ones", () => {

@@ -64,7 +64,7 @@ export const ColorField = memo(function ColorField({
           onChange={(event) => onTextChange(event.target.value)}
         />
         <span
-          className="flex h-9 shrink-0 items-center rounded-md px-2.5 text-xs font-semibold"
+          className="flex h-9 shrink-0 items-center rounded-md px-2 text-[19px] leading-none font-bold"
           style={{ backgroundColor: value, color: sample }}
           title="Preview of text on this colour"
           aria-hidden
