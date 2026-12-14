@@ -41,11 +41,25 @@ A client-side theme editor for a QubeGrid storefront: a settings panel on the le
 - `{year}` and `{store}` tokens in the copyright text
 - Inline URL validation that keeps the preview on the last valid value
 - Empty states, broken-image fallbacks and long-text handling
-- **Accessibility**: zero axe violations; tabs, dialogs, sliders and drag-and-drop all work by keyboard; respects `prefers-reduced-motion`
+- **Accessibility**: zero axe violations with the default theme; tabs, dialogs, sliders and drag-and-drop all work by keyboard; respects `prefers-reduced-motion`
 
 | Desktop                                         | Mobile                                        |
 | ----------------------------------------------- | --------------------------------------------- |
 | ![Desktop preview](docs/screenshot-desktop.png) | ![Mobile preview](docs/screenshot-mobile.png) |
+
+## Beyond the brief
+
+The five brief tabs work exactly as specified. A sixth **Pages** tab turns the customizer into a small multi-page store builder on top of the same state, history, forms and preview.
+
+- **Custom content sections.** Add, reorder, hide, duplicate and delete sections built from typed **heading, text and button blocks**, with background, spacing and width settings. Every change is live and undoable; deleting shows an undo toast.
+- **Six store pages from three templates.** Home; Shop, Audio, Power and Desk Setup share one collection template (banner, product count, sort, category chips on Shop, "Load more" with an announced count); Support has a banner, an FAQ accordion and contact details with a client-side form. Nav links in the preview open these pages, and unknown internal links show a store 404.
+- **Public `/store` routes.** `/store`, `/store/shop`, `/store/collections/audio` and so on render the **last saved** theme as a real site, prerendered at build time. Draft changes appear there only after Save, and an open store tab updates when the editor saves. "View store" in the toolbar opens it.
+
+| Pages tab: custom section with blocks                                | Public store: Shop sorted and filtered via the URL |
+| -------------------------------------------------------------------- | -------------------------------------------------- |
+| ![Pages tab editing a custom section](docs/screenshot-pages-tab.png) | ![Public store page](docs/screenshot-store.png)    |
+
+The contact form is a mock, as the brief asks for no backend: it validates with zod and shows a success state. On `/store` the message is kept in localStorage (`qubegrid:support-messages`) so the demo visibly works; in the editor preview nothing is stored.
 
 ## Tech stack
 
@@ -75,23 +89,26 @@ pnpm lint && pnpm typecheck
 pnpm build && pnpm start
 ```
 
-No environment variables are needed.
+One optional environment variable, `NEXT_PUBLIC_SITE_URL` (see `.env.example`), sets the origin shown in the preview's address bar. It defaults to `http://localhost:3000`.
 
 ## Project structure
 
 ```
 src/
-  app/                    layout (fonts, toaster), page (Server Component), global CSS tokens
+  app/                    layout (fonts, toaster), editor page, global CSS tokens
+    store/                public /store routes (catch-all + store 404)
   components/
     customizer/           editor UI: shell, toolbar, tabs, layout list, dialogs, menus
-      form-renderer/      schema → fields: renderer, registry, field components
-    preview/              storefront: device frame, theme scope, sections, product card
+      form-renderer/      schema → fields: FieldList, registry, field components
+      pages-tab/          Pages tab: page settings, section list, section and block editors
+    preview/              storefront: device frame, theme scope, page renderer, sections, blocks
+    public-store/         /store client: saved theme, URL-driven sort and filter
     ui/                   shadcn/ui primitives
-  config/                 section schemas, default theme, fonts, social platforms
+  config/                 section schemas, block/section registries, default theme and pages, limits
   data/                   12 mock products
   hooks/                  typed state hooks and editor side effects
-  lib/                    colour contrast, URL validation, zod schemas, theme files
-  state/                  reducers, history wrapper, context, persistence
+  lib/                    colour contrast, URL validation, zod schemas, route table, catalog
+  state/                  reducers (theme, page, history, editor), context, persistence
   types/                  ThemeSettings and the typed action helpers
   __tests__/              Vitest suites mirroring src/
 ```
@@ -124,6 +141,16 @@ Data flows one way. The panel dispatches actions, the provider reduces them, and
    - `isDirty` is derived with a structural comparison, so undoing back to the saved state clears the badge.
    - Discard is an ordinary undoable edit back to the saved theme.
 
+### Pages, sections and blocks reuse all of it
+
+The multi-page extension added no new state system:
+
+- **One model.** `ThemeSettings` simply gained `pages` and `collectionTemplate`. Each page owns an ordered list of sections; Hero and Featured Products are _references_ (`{ id: "hero", type: "hero" }`) whose settings and visibility stay at the root, so the brief tabs keep exactly one source of truth.
+- **One reducer path.** A `pageReducer` slice handles section and block actions and is delegated from `themeReducer`, so `withHistory`, autosave, discard and dirty tracking cover every new action for free. Ids for new sections and blocks are created by the action creators, keeping the reducers pure.
+- **One form engine.** `FieldList` renders typed field definitions for _any_ values object, so block forms (`BLOCK_REGISTRY`) and section settings are plain config, not new UI.
+- **One renderer, two modes.** `Storefront` and `PageRenderer` take the theme as props. A small `StoreNavigation` context decides what links do: in the editor, `StoreLink` switches the previewed page; on `/store` it is a real Next.js link. Sort and filter state is local in the preview and lives in the URL on `/store`.
+- **UI state stays outside history.** The previewed path and the Pages-tab selection are editor UI, like the active tab. If undo removes the selected section or block, the selection falls back to its parent.
+
 ### Typed actions
 
 `FieldUpdate` is a mapped type, so `{ section: 'hero', key: 'enabled', value: 'yes' }` does not compile. A test checks this with `@ts-expect-error`. List actions use the same pattern, so a social link can't be added to the nav items.
@@ -155,23 +182,28 @@ Every tab is data in `src/config/section-schemas.ts`. `FormRenderer` looks up `F
 
 ## Persistence
 
-- **Two keys.** `qubegrid:theme:draft:v1` autosaves 400 ms after the last change. `qubegrid:theme:saved:v1` changes only on Save. Each is stored as `{ version, savedAt, theme }`.
-- **Validation.** On load, both are checked with zod. Corrupt, outdated or hand-edited data falls back to the defaults with a toast instead of crashing. The `version` field leaves room for migrations.
+- **Two keys.** `qubegrid:theme:draft` autosaves 400 ms after the last change. `qubegrid:theme:saved` changes only on Save, and is what `/store` shows. Each is stored as `{ savedAt, theme }`.
+- **Validation.** On load, both are checked with zod. Corrupt, hand-edited or differently shaped data falls back to the defaults with a toast instead of crashing.
 - **Hydration.** The server renders defaults, and storage is read after mount behind a short skeleton, so there is no hydration mismatch.
 - **Uploads.** Images are stored as data URLs because object URLs die on reload. A full storage quota is caught and reported, and the in-memory state is kept.
 
 ## Testing
 
-`pnpm test` runs 60 tests:
+`pnpm test` runs 86 tests:
 
 - reducers: every action, history coalescing and the cap, save, discard, dirty state
-- colour contrast, URL validation, persistence (corrupt data, unknown version, full quota), and theme file import/export
+- page reducer: every section and block action, limits, moves at the edges, Hero/Featured protection, undo restoring a deleted section, selection falling back to its parent
+- route table (trailing slash, query string, unknown paths) and catalog (each sort order, category filter, empty result)
+- colour contrast, URL validation, persistence (corrupt data, wrong shape, full quota), and theme file import/export
 - `FormRenderer`: the right control per field type, typed dispatches, invalid URLs keeping the last valid value, list limits
-- integration: typing a hero heading updates the preview; switching Hero off removes it and `Ctrl+Z` brings it back; colours become CSS variables with readable text; only selected products render
+- integration: typing a hero heading updates the preview; switching Hero off removes it and `Ctrl+Z` brings it back; colours become CSS variables with readable text; only selected products render; nav links open collection and support pages; a custom section is added, edited, deleted and restored with undo; Shop filters and loads more; unknown links show the store 404
 
 CI (`.github/workflows/ci.yml`) runs lint, format check, typecheck, tests and a production build on every push.
 
 ## Trade-offs and next steps
+
+- **Pages come from a fixed route table** (Home, Shop, three collections, Support), on purpose. User-created pages would need slug management and a page create/rename/delete flow; that is the natural next step.
+- **Unknown `/store` paths** render the store 404 page, but with streaming enabled the HTTP status can be 200 (Next.js still adds `noindex`).
 
 - **Images in localStorage** are capped at 1 MB; IndexedDB or an upload API is the production answer.
 - **Server persistence** with optimistic updates, and per-store multi-user editing.
