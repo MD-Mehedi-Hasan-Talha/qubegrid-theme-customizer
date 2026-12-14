@@ -1,6 +1,14 @@
 "use client";
 
-import { Check, Monitor, Redo2, Save, Smartphone, Undo2 } from "lucide-react";
+import {
+  Check,
+  ExternalLink,
+  Monitor,
+  Redo2,
+  Save,
+  Smartphone,
+  Undo2,
+} from "lucide-react";
 import type { ReactNode } from "react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -165,6 +173,21 @@ export function Toolbar() {
           )}
         </div>
 
+        <Tooltip>
+          <TooltipTrigger asChild>
+            <Button variant="ghost" size="sm" asChild>
+              <a href="/store" target="_blank" rel="noopener noreferrer">
+                <ExternalLink aria-hidden />
+                <span className="hidden sm:inline">View store</span>
+                <span className="sr-only sm:hidden">View store</span>
+                <span className="sr-only"> (opens in a new tab)</span>
+              </a>
+            </Button>
+          </TooltipTrigger>
+          <TooltipContent>
+            Opens the last saved version of your store
+          </TooltipContent>
+        </Tooltip>
         <DiscardDialog disabled={!isDirty} />
         <Button
           size="sm"

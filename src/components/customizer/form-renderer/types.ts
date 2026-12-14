@@ -37,6 +37,8 @@ export interface FieldValueMap {
   toggle: boolean;
   number: number;
   select: string;
+  /** A small set of options shown as a segmented control (alignment, size, …). */
+  segmented: string;
   list: { id: string }[];
   "product-picker": string[];
 }
@@ -53,6 +55,7 @@ export interface FieldOptionsMap {
   toggle: object;
   number: { min: number; max: number; step?: number; unit?: string };
   select: { options: SelectOption[] };
+  segmented: { options: SelectOption[] };
   list: {
     /** Which section owns the list; list edits use the list actions, not field/update. */
     listSection: "header" | "footer";
@@ -76,16 +79,19 @@ interface FieldBase<T> {
 }
 
 /**
- * A field definition for section `S`. The `key` must point at a property of that
- * section whose type matches what the field edits, so a colour picker cannot be
- * bound to a boolean, and a typo in a key is a compile error.
+ * A field definition for a values object `T` (a theme section, a block, …). The `key`
+ * must point at a property of `T` whose type matches what the field edits, so a
+ * colour picker cannot be bound to a boolean, and a typo in a key is a compile error.
  */
-export type FieldDef<S extends SectionId> = {
-  [F in FieldType]: FieldBase<ThemeSettings[S]> & {
+export type FieldDefFor<T> = {
+  [F in FieldType]: FieldBase<T> & {
     type: F;
-    key: KeysOfType<ThemeSettings[S], FieldValueMap[F]>;
+    key: KeysOfType<T, FieldValueMap[F]>;
   } & FieldOptionsMap[F];
 }[FieldType];
+
+/** A field definition for one of the five theme sections. */
+export type FieldDef<S extends SectionId> = FieldDefFor<ThemeSettings[S]>;
 
 /** The definition as a field component sees it: key widened to string. */
 export type FieldConfig<F extends FieldType> = {
@@ -98,7 +104,6 @@ export type FieldConfig<F extends FieldType> = {
 export interface FieldProps<F extends FieldType> {
   /** DOM id for the input, so labels can point at it. */
   id: string;
-  section: SectionId;
   def: FieldConfig<F>;
   value: FieldValueMap[F];
   hint?: string;

@@ -1,4 +1,5 @@
 import type { FieldRegistry } from "./types";
+import { SegmentedField } from "./fields/segmented-field";
 import { ColorField } from "./fields/color-field";
 import { NumberField, SelectField, ToggleField } from "./fields/choice-fields";
 import { ImageField } from "./fields/image-field";
@@ -17,6 +18,7 @@ export const FIELD_REGISTRY: FieldRegistry = {
   toggle: ToggleField,
   number: NumberField,
   select: SelectField,
+  segmented: SegmentedField,
   list: ListField,
   "product-picker": ProductPickerField,
 };

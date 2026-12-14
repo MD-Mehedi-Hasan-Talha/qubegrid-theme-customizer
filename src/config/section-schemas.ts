@@ -12,11 +12,11 @@ import type {
 } from "@/components/customizer/form-renderer/types";
 import { SectionOrderList } from "@/components/customizer/section-order-list";
 import { FONTS } from "@/config/fonts";
+import { MAX_IMAGE_BYTES } from "@/config/limits";
 import { SOCIAL_PLATFORM_LABELS } from "@/config/social";
 import { LINK_RULES, SOCIAL_RULES } from "@/lib/validation";
 import type { FontKey, SectionId, SocialPlatform } from "@/types/theme";
 
-export const MAX_IMAGE_BYTES = 1024 * 1024;
 export const MAX_FEATURED_PRODUCTS = 8;
 
 /** Identity helper so each schema infers its own section type. */

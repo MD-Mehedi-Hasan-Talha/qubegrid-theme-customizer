@@ -2,15 +2,9 @@
 
 import { Eye, SlidersHorizontal } from "lucide-react";
 import { useState } from "react";
-import { PreviewFrame } from "@/components/preview/preview-frame";
-import { Storefront } from "@/components/preview/storefront";
-import { ThemeScope } from "@/components/preview/theme-scope";
-import {
-  useEditorStatus,
-  useEditorUi,
-  useThemeSection,
-} from "@/hooks/use-theme";
+import { useEditorStatus } from "@/hooks/use-theme";
 import { cn } from "@/lib/utils";
+import { LivePreview } from "./live-preview";
 import { SectionTabs } from "./section-tabs";
 import { Toolbar } from "./toolbar";
 
@@ -83,22 +77,6 @@ export function CustomizerShell() {
   );
 }
 
-function LivePreview({ hydrated }: { hydrated: boolean }) {
-  const { device } = useEditorUi();
-  const { storeName } = useThemeSection("general");
-  return (
-    <PreviewFrame device={device} storeName={storeName}>
-      {hydrated ? (
-        <ThemeScope>
-          <Storefront />
-        </ThemeScope>
-      ) : (
-        <PreviewSkeleton />
-      )}
-    </PreviewFrame>
-  );
-}
-
 function PanelSkeleton() {
   return (
     <div
@@ -113,27 +91,6 @@ function PanelSkeleton() {
           <div className="h-8 animate-pulse rounded-md bg-muted" />
         </div>
       ))}
-    </div>
-  );
-}
-
-function PreviewSkeleton() {
-  return (
-    <div
-      className="flex flex-col gap-4 p-4"
-      aria-busy="true"
-      aria-label="Loading preview"
-    >
-      <div className="h-16 animate-pulse rounded bg-neutral-100" />
-      <div className="h-80 animate-pulse rounded bg-neutral-100" />
-      <div className="grid grid-cols-4 gap-4">
-        {Array.from({ length: 4 }, (_, i) => (
-          <div
-            key={i}
-            className="aspect-square animate-pulse rounded bg-neutral-100"
-          />
-        ))}
-      </div>
     </div>
   );
 }
