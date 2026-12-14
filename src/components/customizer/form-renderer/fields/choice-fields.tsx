@@ -103,7 +103,7 @@ export const NumberField = memo(function NumberField({
         max={def.max}
         step={def.step ?? 1}
         value={[value]}
-        aria-label={def.label}
+        thumbLabel={def.label}
         onValueChange={([next]) => {
           if (next !== undefined)
             onFieldChange(def.key, next, { coalesce: true });
