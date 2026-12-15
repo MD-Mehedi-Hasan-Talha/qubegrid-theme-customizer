@@ -93,6 +93,34 @@ describe("pages and custom sections", () => {
     ).toBeInTheDocument();
   });
 
+  it("opens the collection banner and product grid to edit them", async () => {
+    const user = userEvent.setup();
+    const preview = renderEditor();
+
+    await user.click(preview.getAllByRole("link", { name: "Audio" })[0]!);
+    await user.click(screen.getByRole("tab", { name: "Pages" }));
+
+    await user.click(screen.getByRole("button", { name: "Collection banner" }));
+    expect(
+      screen.getByRole("heading", { name: "Collection banner", level: 2 }),
+    ).toBeInTheDocument();
+    // Fixed sections can be hidden but not deleted.
+    expect(screen.queryByRole("button", { name: "Delete section" })).toBeNull();
+    const title = screen.getByRole("textbox", { name: "Collection title" });
+    await user.clear(title);
+    await user.type(title, "Sound");
+    expect(
+      preview.getByRole("heading", { level: 1, name: "Sound" }),
+    ).toBeInTheDocument();
+
+    await user.click(screen.getByRole("button", { name: "Back to Audio" }));
+    await user.click(screen.getByRole("button", { name: "Product grid" }));
+    expect(
+      screen.getByRole("heading", { name: "Product grid", level: 2 }),
+    ).toBeInTheDocument();
+    expect(screen.getByText("Columns on desktop")).toBeInTheDocument();
+  });
+
   it("filters and sorts the Shop grid without touching undo history", async () => {
     const user = userEvent.setup();
     const preview = renderEditor();

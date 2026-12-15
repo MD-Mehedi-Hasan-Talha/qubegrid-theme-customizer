@@ -65,11 +65,7 @@ export function SectionList({
       return;
     }
     actions.setTab("pages");
-    actions.select(
-      SECTION_META[section.type].removable
-        ? { pageId, sectionId: section.id }
-        : { pageId },
-    );
+    actions.select({ pageId, sectionId: section.id });
   }
 
   function remove(section: PageSection) {

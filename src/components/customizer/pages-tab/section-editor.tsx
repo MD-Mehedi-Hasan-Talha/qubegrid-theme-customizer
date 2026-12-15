@@ -18,10 +18,12 @@ import {
 import { useThemeActions } from "@/hooks/use-theme";
 import type { SectionPatch } from "@/state/page-reducer";
 import type {
-  AddableSection,
   FaqItem,
   FaqSection,
+  HeroSectionRef,
+  FeaturedSectionRef,
   PageConfig,
+  PageSection,
 } from "@/types/theme";
 import {
   FieldList,
@@ -30,6 +32,22 @@ import {
 import type { FieldDefFor } from "../form-renderer/types";
 import { SortableList } from "../sortable-list";
 import { BlockList } from "./block-list";
+import {
+  CollectionBannerSettings,
+  ProductGridSettings,
+} from "./collection-section-settings";
+
+/** Sections edited in the Pages tab; Hero and Featured have their own tabs. */
+export type EditableSection = Exclude<
+  PageSection,
+  HeroSectionRef | FeaturedSectionRef
+>;
+
+export function isEditableSection(
+  section: PageSection,
+): section is EditableSection {
+  return section.type !== "hero" && section.type !== "featuredProducts";
+}
 
 /** Level 2: one section's settings (and its blocks or FAQ items). */
 export function SectionEditor({
@@ -37,7 +55,7 @@ export function SectionEditor({
   section,
 }: {
   page: PageConfig;
-  section: AddableSection;
+  section: EditableSection;
 }) {
   const actions = useThemeActions();
   const { updateSection } = actions;
@@ -106,6 +124,7 @@ export function SectionEditor({
           <h2 className="text-base font-semibold">{meta.label}</h2>
           <p className="text-xs text-muted-foreground">
             On the {page.title} page
+            {!meta.removable && " · can be hidden, not deleted"}
           </p>
         </div>
         <div className="flex items-center gap-2 pt-0.5">
@@ -146,6 +165,10 @@ export function SectionEditor({
           <FaqItemsEditor pageId={page.id} section={section} />
         </>
       )}
+      {section.type === "collectionBanner" && (
+        <CollectionBannerSettings page={page} />
+      )}
+      {section.type === "productGrid" && <ProductGridSettings />}
       {section.type === "contact" && (
         <FieldList
           fields={CONTACT_SECTION_FIELDS as FieldDefFor<typeof section>[]}
@@ -155,16 +178,18 @@ export function SectionEditor({
         />
       )}
 
-      <div className="border-t pt-4">
-        <Button
-          variant="outline"
-          size="sm"
-          onClick={remove}
-          className="text-red-700 hover:bg-red-50 hover:text-red-800"
-        >
-          <Trash2 aria-hidden /> Delete section
-        </Button>
-      </div>
+      {meta.removable && (
+        <div className="border-t pt-4">
+          <Button
+            variant="outline"
+            size="sm"
+            onClick={remove}
+            className="text-red-700 hover:bg-red-50 hover:text-red-800"
+          >
+            <Trash2 aria-hidden /> Delete section
+          </Button>
+        </div>
+      )}
     </div>
   );
 }
