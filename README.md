@@ -4,7 +4,7 @@
 
 A client-side theme editor for a QubeGrid storefront: a settings panel on the left and a live storefront preview on the right. Each change shows up in the preview as you make it, in desktop and mobile layouts.
 
-**Live demo:** _link added after deployment_
+**Live demo:** <https://qubegrid-theme-customizer-fawn.vercel.app/>
 
 ![Editing the hero heading, brand colour and font, then switching to the mobile preview](docs/demo.gif)
 
