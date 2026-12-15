@@ -108,9 +108,13 @@ export function editorReducer(
         hydrated: true,
       };
 
-    case "ui/set-tab":
+    case "ui/set-tab": {
       if (state.ui.activeTab === action.tab) return state;
-      return { ...state, ui: { ...state.ui, activeTab: action.tab } };
+      const ui = { ...state.ui, activeTab: action.tab };
+      // Hero and Featured live on Home: show it, so edits are visible.
+      const home = action.tab === "hero" || action.tab === "featuredProducts";
+      return { ...state, ui: home ? showPage(ui, "home") : ui };
+    }
 
     case "ui/set-device":
       if (state.ui.device === action.device) return state;
@@ -144,9 +148,37 @@ export function editorReducer(
 
     default: {
       const history = themeHistoryReducer(state.history, action);
-      return history === state.history ? state : { ...state, history };
+      if (history === state.history) return state;
+      // An edit to a page that is not on screen brings that page into the preview.
+      const pageId = editedPage(action);
+      const ui = pageId ? showPage(state.ui, pageId) : state.ui;
+      return { ...state, history, ui };
     }
   }
+}
+
+/** The page an edit changes, when it belongs to exactly one page. */
+function editedPage(action: ThemeHistoryAction): PageId | null {
+  switch (action.type) {
+    case "field/update":
+      return action.section === "hero" || action.section === "featuredProducts"
+        ? "home"
+        : null;
+    case "list/move":
+      return action.section === "featuredProducts" ? "home" : null;
+    default:
+      return "pageId" in action ? action.pageId : null;
+  }
+}
+
+/** Shows `pageId` in the preview unless it is already there. */
+function showPage(ui: EditorUi, pageId: PageId): EditorUi {
+  if (matchStoreRoute(ui.previewPath)?.pageId === pageId) return ui;
+  return {
+    ...ui,
+    previewPath: pagePath(pageId),
+    selection: ui.selection.pageId === pageId ? ui.selection : { pageId },
+  };
 }
 
 export const selectDraft = (state: EditorState) => state.history.present;

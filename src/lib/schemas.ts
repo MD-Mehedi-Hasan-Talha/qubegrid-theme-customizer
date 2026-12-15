@@ -75,9 +75,15 @@ const PageSectionSchema = z.discriminatedUnion("type", [
 
 const pageId = z.enum(["home", "shop", "audio", "power", "desk", "support"]);
 
+/** Page titles name the browser tab and the page switcher, so they can't be blank. */
+export const PageTitleSchema = z
+  .string()
+  .max(40, "Use 40 characters or fewer")
+  .refine((title) => title.trim().length > 0, "Required");
+
 const PageSchema = z.object({
   id: pageId,
-  title: z.string(),
+  title: PageTitleSchema,
   path: z.string(),
   template: z.enum(["home", "collection", "content"]),
   collection: z

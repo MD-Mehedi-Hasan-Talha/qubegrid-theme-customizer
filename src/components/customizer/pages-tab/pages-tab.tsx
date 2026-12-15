@@ -16,6 +16,8 @@ import {
   useSelection,
   useThemeActions,
 } from "@/hooks/use-theme";
+import { useValidatedText } from "@/hooks/use-validated-text";
+import { PageTitleSchema } from "@/lib/schemas";
 import { publicStoreHref } from "@/lib/store-routes";
 import type { PageConfig, PageId } from "@/types/theme";
 import { SectionEditor, isEditableSection } from "./section-editor";
@@ -76,17 +78,11 @@ function PageOverview({ page }: { page: PageConfig }) {
         <h3 id="page-settings-heading" className="text-sm font-medium">
           Page settings
         </h3>
-        <div className="flex flex-col gap-2">
-          <Label htmlFor="page-title">Page title</Label>
-          <Input
-            id="page-title"
-            value={page.title}
-            maxLength={40}
-            onChange={(event) =>
-              actions.updatePage(pageId, { title: event.target.value })
-            }
-          />
-        </div>
+        <PageTitleField
+          key={pageId}
+          value={page.title}
+          onCommit={(title) => actions.updatePage(pageId, { title })}
+        />
         <div className="flex flex-col gap-1">
           <span className="text-sm font-medium">Path</span>
           <a
@@ -118,6 +114,51 @@ function PageOverview({ page }: { page: PageConfig }) {
         </div>
         <SectionList pageId={pageId} />
       </section>
+    </div>
+  );
+}
+
+/** Required page title: an empty value shows an error and keeps the last valid title. */
+function PageTitleField({
+  value,
+  onCommit,
+}: {
+  value: string;
+  onCommit: (title: string) => void;
+}) {
+  const { text, error, onTextChange } = useValidatedText(
+    value,
+    (next) => {
+      const result = PageTitleSchema.safeParse(next);
+      return result.success ? null : (result.error.issues[0]?.message ?? null);
+    },
+    onCommit,
+  );
+  return (
+    <div className="flex flex-col gap-2">
+      <Label htmlFor="page-title">Page title</Label>
+      <Input
+        id="page-title"
+        value={text}
+        maxLength={40}
+        aria-invalid={error ? true : undefined}
+        aria-describedby={error ? "page-title-error" : "page-title-help"}
+        onChange={(event) => onTextChange(event.target.value)}
+      />
+      {error ? (
+        <p
+          id="page-title-error"
+          className="text-xs text-destructive"
+          role="alert"
+        >
+          {error}
+        </p>
+      ) : (
+        <p id="page-title-help" className="text-xs text-muted-foreground">
+          Shown in the browser tab and the page switcher. The nav label (Header
+          tab) and the banner title are edited separately.
+        </p>
+      )}
     </div>
   );
 }

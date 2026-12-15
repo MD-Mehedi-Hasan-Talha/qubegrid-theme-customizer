@@ -86,6 +86,8 @@ export const ProductGrid = memo(function ProductGrid({
 
   return (
     <section className="mx-auto w-full max-w-6xl px-4 py-8 @2xl:px-8 @2xl:py-12">
+      {/* Keeps the outline h1 (banner) → h2 → h3 (product names). */}
+      <h2 className="sr-only">Products</h2>
       <div className="mb-6 flex flex-col gap-4 @2xl:flex-row @2xl:items-center @2xl:justify-between">
         <p className="text-sm text-neutral-600" aria-live="polite">
           {products.length} {products.length === 1 ? "product" : "products"}
@@ -112,7 +114,8 @@ export const ProductGrid = memo(function ProductGrid({
                 className={cn(
                   "rounded-full border px-4 py-1.5 text-sm font-medium transition-colors",
                   active
-                    ? "border-transparent bg-store-primary text-store-on-primary"
+                    ? // The ink shade keeps white text readable (4.5:1) at chip size.
+                      "border-transparent bg-store-primary-ink text-white"
                     : "border-neutral-300 text-neutral-700 hover:border-neutral-500",
                 )}
               >

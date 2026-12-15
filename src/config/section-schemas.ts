@@ -13,7 +13,7 @@ import type {
 import { SectionOrderList } from "@/components/customizer/section-order-list";
 import { FONTS } from "@/config/fonts";
 import { MAX_IMAGE_BYTES } from "@/config/limits";
-import { SOCIAL_PLATFORM_LABELS } from "@/config/social";
+import { SOCIAL_PLATFORM_LABELS, nextSocialLink } from "@/config/social";
 import { LINK_RULES, SOCIAL_RULES } from "@/lib/validation";
 import type { FontKey, SectionId, SocialPlatform } from "@/types/theme";
 
@@ -192,7 +192,9 @@ const footer = defineSection({
       listSection: "footer",
       itemNoun: "social link",
       maxItems: 5,
-      newItem: { platform: "instagram", url: "https://instagram.com/" },
+      // Each platform once: a new link takes the first unused platform.
+      newItem: nextSocialLink,
+      uniqueBy: "platform",
       itemFields: [
         {
           key: "platform",

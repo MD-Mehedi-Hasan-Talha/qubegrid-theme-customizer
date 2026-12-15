@@ -32,7 +32,9 @@ export const ListField = memo(function ListField({
   // `def.key` is checked against the section by FieldDef; the list actions take the
   // narrower ItemListMap keys, which a widened FieldConfig can't express.
   const key = def.key as keyof ItemListMap[ListSection];
-  const full = items.length >= def.maxItems;
+  const newItem =
+    typeof def.newItem === "function" ? def.newItem(items) : def.newItem;
+  const full = items.length >= def.maxItems || newItem === null;
   const titleFor = (item: Item) =>
     String(item[def.itemFields[0]?.key ?? "id"] || def.itemNoun);
 
@@ -75,6 +77,13 @@ export const ListField = memo(function ListField({
                     field={field}
                     index={index}
                     value={String(item[field.key] ?? "")}
+                    taken={
+                      def.uniqueBy === field.key
+                        ? items
+                            .filter((other) => other.id !== item.id)
+                            .map((other) => String(other[field.key]))
+                        : undefined
+                    }
                     onChange={(next) => update(item.id, field.key, next)}
                   />
                 ))}
@@ -103,12 +112,15 @@ export const ListField = memo(function ListField({
         disabled={full}
         className="self-start"
         onClick={() =>
-          actions.addListItem(section, key as never, def.newItem as never)
+          newItem &&
+          actions.addListItem(section, key as never, newItem as never)
         }
       >
         <Plus aria-hidden />{" "}
         {full
-          ? `Maximum ${def.maxItems} ${def.itemNoun}s`
+          ? newItem === null && items.length < def.maxItems
+            ? `All ${def.itemNoun}s added`
+            : `Maximum ${def.maxItems} ${def.itemNoun}s`
           : `Add ${def.itemNoun}`}
       </Button>
     </fieldset>
@@ -120,12 +132,15 @@ function ItemInput({
   field,
   index,
   value,
+  taken,
   onChange,
 }: {
   id: string;
   field: ListItemField;
   index: number;
   value: string;
+  /** Option values other items already use (disabled in a select). */
+  taken?: string[];
   onChange: (value: string) => void;
 }) {
   const label = (
@@ -145,8 +160,13 @@ function ItemInput({
           </SelectTrigger>
           <SelectContent>
             {field.options?.map((option) => (
-              <SelectItem key={option.value} value={option.value}>
+              <SelectItem
+                key={option.value}
+                value={option.value}
+                disabled={taken?.includes(option.value)}
+              >
                 {option.label}
+                {taken?.includes(option.value) && " (in use)"}
               </SelectItem>
             ))}
           </SelectContent>

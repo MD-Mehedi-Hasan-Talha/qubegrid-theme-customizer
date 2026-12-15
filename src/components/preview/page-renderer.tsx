@@ -2,8 +2,9 @@
 
 import { AnimatePresence, motion } from "framer-motion";
 import { LayoutDashboard } from "lucide-react";
-import { useEffect, useRef, type ReactNode } from "react";
+import type { ReactNode } from "react";
 import { SECTION_META } from "@/config/section-registry";
+import { PRODUCTS_BY_ID } from "@/data/products";
 import { cn } from "@/lib/utils";
 import type { PageConfig, PageSection, ThemeSettings } from "@/types/theme";
 import { CollectionBanner, ProductGrid } from "./sections/collection-sections";
@@ -30,6 +31,34 @@ export function isSectionVisible(
       return theme.featuredProducts.enabled;
     default:
       return section.enabled;
+  }
+}
+
+/**
+ * Whether a section has nothing to show a shopper. The editor still renders it (with
+ * its empty state, so it can be filled in); the public store leaves it out.
+ */
+export function isSectionEmpty(
+  theme: ThemeSettings,
+  page: PageConfig,
+  section: PageSection,
+): boolean {
+  switch (section.type) {
+    case "featuredProducts": {
+      const { productIds, productCount } = theme.featuredProducts;
+      return !productIds
+        .slice(0, productCount)
+        .some((id) => PRODUCTS_BY_ID.has(id));
+    }
+    case "custom":
+      return section.blocks.length === 0;
+    case "faq":
+      return section.items.length === 0;
+    case "collectionBanner":
+    case "productGrid":
+      return !page.collection;
+    default:
+      return false;
   }
 }
 
@@ -82,8 +111,10 @@ export function PageRenderer({
   page: PageConfig;
   editor?: EditorOverlay;
 }) {
-  const visible = page.sections.filter((section) =>
-    isSectionVisible(theme, section),
+  const visible = page.sections.filter(
+    (section) =>
+      isSectionVisible(theme, section) &&
+      (editor || !isSectionEmpty(theme, page, section)),
   );
 
   return (
@@ -92,6 +123,8 @@ export function PageRenderer({
         {visible.map((section) => (
           <motion.div
             key={section.id}
+            data-section-id={section.id}
+            className="scroll-mt-16"
             layout="position"
             initial={{ opacity: 0, y: 12 }}
             animate={{ opacity: 1, y: 0 }}
@@ -111,12 +144,12 @@ export function PageRenderer({
           </motion.div>
         ))}
       </AnimatePresence>
-      {visible.length === 0 && <EmptyPage />}
+      {visible.length === 0 && editor && <EmptyPage />}
     </>
   );
 }
 
-/** Outlines the section selected in the Pages tab and scrolls it into view. */
+/** Outlines the section selected in the Pages tab. */
 function SelectableSection({
   label,
   selected,
@@ -126,16 +159,8 @@ function SelectableSection({
   selected: boolean;
   children: ReactNode;
 }) {
-  const ref = useRef<HTMLDivElement>(null);
-
-  useEffect(() => {
-    if (selected)
-      ref.current?.scrollIntoView({ block: "nearest", behavior: "smooth" });
-  }, [selected]);
-
   return (
     <div
-      ref={ref}
       className={cn(
         "relative",
         selected && "outline-2 -outline-offset-2 outline-sky-600 outline-solid",

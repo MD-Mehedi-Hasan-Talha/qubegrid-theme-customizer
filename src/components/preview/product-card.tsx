@@ -1,13 +1,17 @@
+"use client";
+
 import Image from "next/image";
 import { memo } from "react";
 import { formatPrice } from "@/data/products";
 import type { Product } from "@/types/theme";
+import { useStoreCart } from "./store-cart";
 
 export const ProductCard = memo(function ProductCard({
   product,
 }: {
   product: Product;
 }) {
+  const { add } = useStoreCart();
   return (
     <article className="group flex flex-col gap-3">
       <div className="relative aspect-square overflow-hidden rounded-xl bg-neutral-100">
@@ -33,9 +37,10 @@ export const ProductCard = memo(function ProductCard({
       </div>
       <button
         type="button"
+        onClick={() => add(product)}
         className="mt-auto rounded-full border border-store-primary-ink px-4 py-2 text-xs font-semibold text-store-primary-ink transition-colors hover:bg-store-primary hover:text-store-on-primary"
       >
-        Add to cart
+        Add to cart<span className="sr-only">: {product.title}</span>
       </button>
     </article>
   );

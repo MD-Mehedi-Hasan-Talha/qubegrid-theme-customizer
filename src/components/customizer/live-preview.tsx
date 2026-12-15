@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useMemo } from "react";
+import { useCallback, useEffect, useMemo, useRef } from "react";
 import {
   Select,
   SelectContent,
@@ -23,13 +23,37 @@ import {
   useThemeActions,
 } from "@/hooks/use-theme";
 import { matchStoreRoute } from "@/lib/store-routes";
+import type { EditorUi } from "@/state/editor-reducer";
 import type { PageId } from "@/types/theme";
+
+/** The preview element each tab edits; the Pages tab follows its selection. */
+function focusedSectionId(ui: EditorUi): string | undefined {
+  switch (ui.activeTab) {
+    case "pages":
+      return ui.selection.sectionId;
+    case "general":
+      return undefined;
+    default:
+      return ui.activeTab;
+  }
+}
 
 /** The right-hand pane: page switcher plus the device frame showing the draft store. */
 export function LivePreview({ hydrated }: { hydrated: boolean }) {
   const theme = useDraftTheme();
-  const { device, previewPath, activeTab } = useEditorUi();
+  const ui = useEditorUi();
+  const { device, previewPath, activeTab } = ui;
   const selection = useSelection();
+  const container = useRef<HTMLDivElement>(null);
+  const focusId = focusedSectionId({ ...ui, selection });
+
+  // Bring the section being edited into view when the tab, selection or page changes.
+  useEffect(() => {
+    if (!focusId || !hydrated) return;
+    container.current
+      ?.querySelector(`[data-section-id="${focusId}"]`)
+      ?.scrollIntoView({ block: "start", behavior: "smooth" });
+  }, [focusId, previewPath, hydrated]);
   const { navigate, setTab } = useThemeActions();
 
   const navigation = useMemo<StoreNavigation>(
@@ -53,7 +77,7 @@ export function LivePreview({ hydrated }: { hydrated: boolean }) {
   return (
     <div className="flex h-full min-h-0 flex-col">
       <PageSwitcher />
-      <div className="min-h-0 flex-1">
+      <div ref={container} className="min-h-0 flex-1">
         <PreviewFrame device={device} path={previewPath}>
           {hydrated ? (
             <StoreNavigationProvider value={navigation}>

@@ -1,10 +1,12 @@
 "use client";
 
-import { AnimatePresence, motion } from "framer-motion";
-import { Menu, Search, ShoppingBag, X } from "lucide-react";
-import { memo, useEffect, useId, useRef, useState } from "react";
+import { Menu, Search, ShoppingBag } from "lucide-react";
+import { memo, useCallback, useState } from "react";
 import type { HeaderSettings } from "@/types/theme";
+import { CartDrawer, SearchDrawer } from "../cart-and-search";
 import { SafeImage } from "../safe-image";
+import { useStoreCart } from "../store-cart";
+import { StoreDrawer } from "../store-drawer";
 import { StoreLink } from "../store-navigation";
 
 interface StoreHeaderProps {
@@ -16,7 +18,9 @@ export const StoreHeader = memo(function StoreHeader({
   settings,
   storeName,
 }: StoreHeaderProps) {
-  const [menuOpen, setMenuOpen] = useState(false);
+  const [panel, setPanel] = useState<"menu" | "search" | "cart" | null>(null);
+  const closePanel = useCallback(() => setPanel(null), []);
+  const { count } = useStoreCart();
   const { logoUrl, navItems } = settings;
   const name = storeName.trim() || "Your store";
   const hasNav = navItems.length > 0;
@@ -38,8 +42,8 @@ export const StoreHeader = memo(function StoreHeader({
               type="button"
               className="-ml-2 flex size-9 items-center justify-center rounded-md hover:bg-neutral-100 @3xl:hidden"
               aria-label="Open menu"
-              aria-expanded={menuOpen}
-              onClick={() => setMenuOpen(true)}
+              aria-expanded={panel === "menu"}
+              onClick={() => setPanel("menu")}
             >
               <Menu className="size-5" aria-hidden />
             </button>
@@ -80,38 +84,52 @@ export const StoreHeader = memo(function StoreHeader({
           )}
 
           <div className="ml-auto flex items-center gap-1">
-            <span
-              className="flex size-9 items-center justify-center rounded-md text-neutral-700"
-              aria-hidden
+            <button
+              type="button"
+              aria-label="Search"
+              aria-haspopup="dialog"
+              onClick={() => setPanel("search")}
+              className="flex size-9 items-center justify-center rounded-md text-neutral-700 hover:bg-neutral-100"
             >
-              <Search className="size-5" />
-            </span>
-            <span
-              className="relative flex size-9 items-center justify-center rounded-md text-neutral-700"
-              aria-hidden
+              <Search className="size-5" aria-hidden />
+            </button>
+            <button
+              type="button"
+              aria-label={
+                count > 0
+                  ? `Cart, ${count} ${count === 1 ? "item" : "items"}`
+                  : "Cart, empty"
+              }
+              aria-haspopup="dialog"
+              onClick={() => setPanel("cart")}
+              className="relative flex size-9 items-center justify-center rounded-md text-neutral-700 hover:bg-neutral-100"
             >
-              <ShoppingBag className="size-5" />
-              <span className="absolute top-0.5 right-0.5 flex size-4 items-center justify-center rounded-full bg-store-primary text-[10px] font-semibold text-store-on-primary">
-                2
-              </span>
-            </span>
+              <ShoppingBag className="size-5" aria-hidden />
+              {count > 0 && (
+                <span
+                  className="absolute top-0.5 right-0.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-store-primary px-1 text-[10px] font-semibold text-store-on-primary tabular-nums"
+                  aria-hidden
+                >
+                  {count > 99 ? "99+" : count}
+                </span>
+              )}
+            </button>
           </div>
         </div>
       </header>
       <MobileMenu
-        open={menuOpen && hasNav}
-        onClose={() => setMenuOpen(false)}
+        open={panel === "menu" && hasNav}
+        onClose={closePanel}
         settings={settings}
         storeName={name}
       />
+      <SearchDrawer open={panel === "search"} onClose={closePanel} />
+      <CartDrawer open={panel === "cart"} onClose={closePanel} />
     </>
   );
 });
 
-/**
- * Slide-in drawer for small frames. It is `fixed`, and <ThemeScope> is its
- * containing block, so the drawer covers the phone frame, not the window.
- */
+/** Slide-in navigation for small frames. */
 function MobileMenu({
   open,
   onClose,
@@ -123,73 +141,29 @@ function MobileMenu({
   settings: HeaderSettings;
   storeName: string;
 }) {
-  const titleId = useId();
-  const closeRef = useRef<HTMLButtonElement>(null);
-
-  useEffect(() => {
-    if (!open) return;
-    closeRef.current?.focus();
-    function onKeyDown(event: KeyboardEvent) {
-      if (event.key === "Escape") onClose();
-    }
-    window.addEventListener("keydown", onKeyDown);
-    return () => window.removeEventListener("keydown", onKeyDown);
-  }, [open, onClose]);
-
   return (
-    <AnimatePresence>
-      {open && (
-        <div className="fixed inset-0 z-30 @3xl:hidden">
-          <motion.div
-            className="absolute inset-0 bg-black/40"
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            onClick={onClose}
-            aria-hidden
-          />
-          <motion.div
-            role="dialog"
-            aria-modal="true"
-            aria-labelledby={titleId}
-            className="absolute inset-y-0 left-0 flex w-72 max-w-[85%] flex-col bg-white shadow-xl"
-            initial={{ x: "-100%" }}
-            animate={{ x: 0 }}
-            exit={{ x: "-100%" }}
-            transition={{ type: "tween", duration: 0.25, ease: "easeOut" }}
-          >
-            <div className="flex h-16 items-center justify-between border-b border-neutral-200 px-4">
-              <span id={titleId} className="truncate font-semibold">
-                {storeName}
-              </span>
-              <button
-                ref={closeRef}
-                type="button"
+    <StoreDrawer
+      open={open}
+      onClose={onClose}
+      side="left"
+      title={storeName}
+      closeLabel="Close menu"
+    >
+      <nav aria-label="Mobile">
+        <ul className="flex flex-col p-2">
+          {settings.navItems.map((item) => (
+            <li key={item.id}>
+              <StoreLink
+                href={item.href}
                 onClick={onClose}
-                aria-label="Close menu"
-                className="flex size-9 items-center justify-center rounded-md hover:bg-neutral-100"
+                className="block rounded-md px-3 py-3 text-base font-medium hover:bg-store-primary-soft"
               >
-                <X className="size-5" aria-hidden />
-              </button>
-            </div>
-            <nav aria-label="Mobile">
-              <ul className="flex flex-col p-2">
-                {settings.navItems.map((item) => (
-                  <li key={item.id}>
-                    <StoreLink
-                      href={item.href}
-                      onClick={onClose}
-                      className="block rounded-md px-3 py-3 text-base font-medium hover:bg-store-primary-soft"
-                    >
-                      {item.label || "Untitled"}
-                    </StoreLink>
-                  </li>
-                ))}
-              </ul>
-            </nav>
-          </motion.div>
-        </div>
-      )}
-    </AnimatePresence>
+                {item.label || "Untitled"}
+              </StoreLink>
+            </li>
+          ))}
+        </ul>
+      </nav>
+    </StoreDrawer>
   );
 }

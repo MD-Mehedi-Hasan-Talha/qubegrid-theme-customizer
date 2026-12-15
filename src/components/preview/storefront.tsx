@@ -7,7 +7,8 @@ import { PageRenderer, type EditorOverlay } from "./page-renderer";
 import { AnnouncementBar } from "./sections/announcement-bar";
 import { StoreFooter } from "./sections/store-footer";
 import { StoreHeader } from "./sections/store-header";
-import { StoreLink } from "./store-navigation";
+import { StoreCartProvider } from "./store-cart";
+import { StoreLink, useStoreNavigation } from "./store-navigation";
 
 /**
  * The whole store page for `path`: pinned announcement, header and footer around the
@@ -25,31 +26,38 @@ export function Storefront({
   editor?: EditorOverlay;
 }) {
   const { general, header, footer } = theme;
+  const { mode } = useStoreNavigation();
+  const Content = mode === "public" ? "main" : "div";
   const route = matchStoreRoute(path);
   const announcement =
     header.showAnnouncement && header.announcementText.trim();
 
   return (
-    <div className="flex min-h-full flex-col">
-      {announcement && <AnnouncementBar text={announcement} />}
-      <StoreHeader settings={header} storeName={general.storeName} />
+    <StoreCartProvider persist={mode === "public"}>
+      {/* Focusing "header" scrolls the preview to the top, where the header is. */}
+      <div data-section-id="header" className="flex min-h-full flex-col">
+        {announcement && <AnnouncementBar text={announcement} />}
+        <StoreHeader settings={header} storeName={general.storeName} />
 
-      {/* Not <main> in the editor: the storefront sits inside the editor's own <main>. */}
-      <div className="flex-1">
-        {route ? (
-          <PageRenderer
-            key={route.pageId}
-            theme={theme}
-            page={theme.pages[route.pageId]}
-            editor={editor}
-          />
-        ) : (
-          <StoreNotFound />
-        )}
+        {/* <main> only on /store: in the editor the storefront sits inside the editor's own <main>. */}
+        <Content className="flex-1">
+          {route ? (
+            <PageRenderer
+              key={route.pageId}
+              theme={theme}
+              page={theme.pages[route.pageId]}
+              editor={editor}
+            />
+          ) : (
+            <StoreNotFound />
+          )}
+        </Content>
+
+        <div data-section-id="footer">
+          <StoreFooter settings={footer} storeName={general.storeName} />
+        </div>
       </div>
-
-      <StoreFooter settings={footer} storeName={general.storeName} />
-    </div>
+    </StoreCartProvider>
   );
 }
 

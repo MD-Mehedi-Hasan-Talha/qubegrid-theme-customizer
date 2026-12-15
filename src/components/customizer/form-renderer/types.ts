@@ -60,8 +60,15 @@ export interface FieldOptionsMap {
     /** Which section owns the list; list edits use the list actions, not field/update. */
     listSection: "header" | "footer";
     itemFields: ListItemField[];
-    /** Values for a newly added item (without its id). */
-    newItem: Record<string, string>;
+    /**
+     * Values for a newly added item (without its id). A function sees the current
+     * items and returns null when nothing more can be added (e.g. all platforms used).
+     */
+    newItem:
+      | Record<string, string>
+      | ((items: Record<string, unknown>[]) => Record<string, string> | null);
+    /** A select item field whose value must be unique; used options are disabled. */
+    uniqueBy?: string;
     /** Singular noun for the "Add …" button and screen-reader labels. */
     itemNoun: string;
     maxItems: number;

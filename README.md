@@ -61,6 +61,10 @@ The five brief tabs work exactly as specified. A sixth **Pages** tab turns the c
 
 The contact form is a mock, as the brief asks for no backend: it validates with zod and shows a success state. On `/store` the message is kept in localStorage (`qubegrid:support-messages`) so the demo visibly works; in the editor preview nothing is stored.
 
+The cart and search are mocks in the same spirit. Add to cart shows a toast and updates the header badge; the cart panel has quantity steppers and a subtotal, with checkout disabled. On `/store` the cart is kept in localStorage (`qubegrid:cart`); in the preview it lives in memory. Search filters the catalogue by name and category.
+
+Empty sections (Featured with no products, a custom section with no blocks, an FAQ with no questions) keep their empty state in the editor so they can be filled in, but are left out of `/store`.
+
 ## Tech stack
 
 | Package                                           | Why                                                                                                     |
@@ -189,14 +193,15 @@ Every tab is data in `src/config/section-schemas.ts`. `FormRenderer` looks up `F
 
 ## Testing
 
-`pnpm test` runs 86 tests:
+`pnpm test` runs 99 tests:
 
 - reducers: every action, history coalescing and the cap, save, discard, dirty state
 - page reducer: every section and block action, limits, moves at the edges, Hero/Featured protection, undo restoring a deleted section, selection falling back to its parent
+- preview sync: opening Hero or Featured, or editing the Home layout from another page, brings Home into the preview; edits to the page on screen do not navigate
 - route table (trailing slash, query string, unknown paths) and catalog (each sort order, category filter, empty result)
 - colour contrast, URL validation, persistence (corrupt data, wrong shape, full quota), and theme file import/export
 - `FormRenderer`: the right control per field type, typed dispatches, invalid URLs keeping the last valid value, list limits
-- integration: typing a hero heading updates the preview; switching Hero off removes it and `Ctrl+Z` brings it back; colours become CSS variables with readable text; only selected products render; nav links open collection and support pages; a custom section is added, edited, deleted and restored with undo; Shop filters and loads more; unknown links show the store 404
+- integration: typing a hero heading updates the preview; switching Hero off removes it and `Ctrl+Z` brings it back; colours become CSS variables with readable text; only selected products render; nav links open collection and support pages; a custom section is added, edited, deleted and restored with undo; Shop filters and loads more; unknown links show the store 404; empty sections are left out of the public store; Add to cart updates the badge and cart; search filters the catalogue; new social links take an unused platform; a blank page title shows an error and keeps the last valid one
 
 CI (`.github/workflows/ci.yml`) runs lint, format check, typecheck, tests and a production build on every push.
 
